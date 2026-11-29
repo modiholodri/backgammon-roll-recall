@@ -12,8 +12,14 @@ function createBlunderStore({
     sampleData = [],
     stubStats = true,
     blunderStoreVisible = false,
+    showSaveFilePicker = true,
+    saveFilePickerError = null,
 }) {
     let exportedJSON = '';
+    let exportedBlob = null;
+    let fallbackDownload = null;
+    let revokedObjectURL = null;
+    let revocationCallback = null;
     let importedBlunders = [];
     let sampleFetchCount = 0;
     const table = {
@@ -81,12 +87,24 @@ function createBlunderStore({
         atob(encoded) {
             return Buffer.from(encoded, 'base64').toString('binary');
         },
+        setTimeout(callback) {
+            revocationCallback = callback;
+        },
         async showSaveFilePicker() {
+            if (showSaveFilePicker === false) {
+                return undefined;
+            }
+            if (saveFilePickerError) {
+                throw saveFilePickerError;
+            }
             return {
                 async createWritable() {
                     return {
                         async write(content) {
-                            exportedJSON = content;
+                            exportedBlob = content;
+                            exportedJSON = typeof content === 'string'
+                                ? content
+                                : await content.text();
                         },
                         async close() {},
                     };
@@ -159,6 +177,21 @@ function createBlunderStore({
                     assert.equal(id, 'resetBlunderPerformance');
                     return { checked: resetPerformance };
                 },
+                createElement(tagName) {
+                    assert.equal(tagName, 'a');
+                    return {
+                        href: '',
+                        download: '',
+                        rel: '',
+                        click() {
+                            fallbackDownload = { href: this.href, download: this.download, rel: this.rel };
+                        },
+                    };
+                },
+                body: {
+                    appendChild() {},
+                    removeChild() {},
+                },
             };
         })(),
         window: browserWindow,
@@ -176,6 +209,15 @@ function createBlunderStore({
         fetchBlundersFromStore() {},
         marked: { parse(markdown) { return markdown; } },
         console: { log() {}, error() {}, warn() {} },
+        Blob,
+        URL: class {
+            static createObjectURL() {
+                return 'blob:test';
+            }
+            static revokeObjectURL(url) {
+                revokedObjectURL = url;
+            }
+        },
     });
     context.globalThis = context;
 
@@ -192,6 +234,10 @@ function createBlunderStore({
         store,
         context,
         getExportedBlunders: () => JSON.parse(exportedJSON),
+        getExportedBlob: () => exportedBlob,
+        getFallbackDownload: () => fallbackDownload,
+        getRevocationCallback: () => revocationCallback,
+        getRevokedObjectURL: () => revokedObjectURL,
         getImportedBlunders: () => importedBlunders,
         getSampleFetchCount: () => sampleFetchCount,
     };
@@ -443,6 +489,34 @@ test('export preserves performance data when the option is unchecked', async () 
 
     assert.equal(await harness.store.exportJSON(), true);
     assert.deepEqual(harness.getExportedBlunders(), [blunder]);
+    assert.equal(harness.getExportedBlob() instanceof Blob, true);
+});
+
+test('export fallback keeps the blob URL alive until the mobile download starts', async () => {
+    const blunder = {
+        positionID: 'position',
+        matchID: 'match',
+        level: 2,
+        timesAsked: 3,
+        totalLostEquity: 0.12,
+    };
+    const harness = createBlunderStore({
+        resetPerformance: false,
+        records: [blunder],
+        showSaveFilePicker: false,
+    });
+
+    assert.equal(await harness.store.exportJSON(), true);
+    assert.equal(harness.getRevokedObjectURL(), null);
+    assert.deepEqual(harness.getFallbackDownload(), {
+        href: 'blob:test',
+        download: harness.getFallbackDownload().download,
+        rel: 'noopener',
+    });
+    assert.match(harness.getFallbackDownload().download, /^blunders-\d{4}-\d{2}-\d{2}\.json$/);
+
+    harness.getRevocationCallback()();
+    assert.equal(harness.getRevokedObjectURL(), 'blob:test');
 });
 
 test('challenge ordering defaults to level', async () => {

@@ -310,15 +310,12 @@ class BlunderStore extends Dexie {
                     });
 
                     const writable = await handle.createWritable();
-                    await writable.write(jsonData);
+                    await writable.write(new Blob([jsonData], { type: 'application/json' }));
                     await writable.close();
                     return true;
                 } catch (error) {
                     if (error.name === 'AbortError') {
                         return false;
-                    }
-                    if (error.name !== 'SecurityError') {
-                        throw error;
                     }
                     console.warn('showSaveFilePicker failed, falling back to download link', error);
                 }
@@ -330,10 +327,11 @@ class BlunderStore extends Dexie {
             const anchor = document.createElement('a');
             anchor.href = url;
             anchor.download = fileName;
+            anchor.rel = 'noopener';
             document.body.appendChild(anchor);
             anchor.click();
             document.body.removeChild(anchor);
-            URL.revokeObjectURL(url);
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
             return true;
         } catch (error) {
