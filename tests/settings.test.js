@@ -4,8 +4,8 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-test('settings migrate the board theme and persist challenge order and statistic details', () => {
-    const values = new Map([['boardThemeSelection', 'felt']]);
+test('settings migrate the classic board theme and persist challenge order and statistic details', () => {
+    const values = new Map([['boardThemeSelection', 'classic']]);
     const performanceMessage = { innerHTML: '' };
     const timesAsked = { textContent: '' };
     const questionLevel = { textContent: '' };

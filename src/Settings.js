@@ -55,10 +55,11 @@ function loadSettings() {
     loadValueSetting('challengeOrder', 'level');
     loadCheckedSetting('showStatisticDetails', 'true');
     showStatisticDetails = document.getElementById('showStatisticDetails').checked;
-    if (localStorage.getItem('boardThemeSelection') === 'felt') {
+    const boardThemeSelection = localStorage.getItem('boardThemeSelection');
+    if (boardThemeSelection === 'felt' || boardThemeSelection === 'classic') {
         localStorage.setItem('boardThemeSelection', 'moss');
     }
-    loadValueSetting('boardThemeSelection', 'classic');
+    loadValueSetting('boardThemeSelection', 'moss');
     loadValueSetting('heatMapTypeSelection', 'missedChecker');
     loadValueSetting('acceptedLostEquity', '0.011');
     loadValueSetting('doubtfulLostEquity', '0.030');

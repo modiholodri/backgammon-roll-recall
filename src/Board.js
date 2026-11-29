@@ -2,16 +2,6 @@
 const showDebug = false;
 
 const boardThemes = {
-    classic: {
-        frame: 'rgba(50, 205, 50, 0.3)',
-        pointsA: 'rgba(255, 255, 0, 0.3)',
-        pointsB: 'rgba(50, 205, 50, 0.3)',
-        grid: 'rgba(255, 255, 0, 0.1)',
-        player0Fore: 'rgb(0, 99, 255)',
-        player0Back: 'rgba(0, 82, 214, 0.95)',
-        player1Fore: 'rgb(165, 0, 165)',
-        player1Back: 'rgba(255, 44, 255, 0.95)',
-    },
     fire: {
         frame: 'rgba(120, 32, 15, 0.75)',
         pointsA: 'rgba(255, 140, 0, 0.75)',
@@ -74,19 +64,19 @@ const boardThemes = {
     },
 };
 
-let frameColor = boardThemes.classic.frame;
-let pointsAForeColor = boardThemes.classic.pointsA;
-let pointsBForeColor = boardThemes.classic.pointsB;
+let frameColor = boardThemes.moss.frame;
+let pointsAForeColor = boardThemes.moss.pointsA;
+let pointsBForeColor = boardThemes.moss.pointsB;
 
-let player0ForeColor = boardThemes.classic.player0Fore;
-let player0BackColor = boardThemes.classic.player0Back;
+let player0ForeColor = boardThemes.moss.player0Fore;
+let player0BackColor = boardThemes.moss.player0Back;
 
-let player1ForeColor = boardThemes.classic.player1Fore;
-let player1BackColor = boardThemes.classic.player1Back;
+let player1ForeColor = boardThemes.moss.player1Fore;
+let player1BackColor = boardThemes.moss.player1Back;
 
 const unimportantColor = 'rgba(255, 255, 255, 0.3)';
 
-const gridColor = { color: boardThemes.classic.grid };
+const gridColor = { color: boardThemes.moss.grid };
 
 Chart.defaults.color = unimportantColor;  // default text color
 Chart.defaults.borderColor = 'rgba(0, 0, 0, 0.0)';  // don't show the default grid
@@ -924,9 +914,9 @@ function applyBoardThemeColors(theme) {
 }
 
 function setBoardTheme(themeName) {
-    const selectedThemeName = themeName === 'felt' ? 'moss' : themeName;
+    const selectedThemeName = themeName === 'felt' || themeName === 'classic' ? 'moss' : themeName;
     const isKnownTheme = Object.prototype.hasOwnProperty.call(boardThemes, selectedThemeName);
-    const theme = isKnownTheme ? boardThemes[selectedThemeName] : boardThemes.classic;
+    const theme = isKnownTheme ? boardThemes[selectedThemeName] : boardThemes.moss;
     const canvas = document.getElementById('boardChartCanvas');
     if (canvas) canvas.style.backgroundColor = 'black';
 
@@ -982,7 +972,7 @@ function setBoardTheme(themeName) {
     }
 
     const selection = document.getElementById('boardThemeSelection');
-    if (selection) selection.value = isKnownTheme ? selectedThemeName : 'classic';
+    if (selection) selection.value = isKnownTheme ? selectedThemeName : 'moss';
 }
 
 function wholeNumbersOnly(value) {
@@ -1100,7 +1090,7 @@ function createHeatMapBoard() {
         }
     });
 
-    setBoardTheme(document.getElementById('boardThemeSelection')?.value || 'classic');
+    setBoardTheme(document.getElementById('boardThemeSelection')?.value || 'moss');
     refreshHeatMap(Array.isArray(blunders) ? blunders : [], heatMapType);
 }
 
@@ -1244,5 +1234,5 @@ function createBoard() {
     });
 
     const themeSelection = document.getElementById('boardThemeSelection');
-    setBoardTheme(themeSelection ? themeSelection.value : 'classic');
+    setBoardTheme(themeSelection ? themeSelection.value : 'moss');
 }
