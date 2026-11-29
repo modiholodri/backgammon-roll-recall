@@ -33,6 +33,14 @@ test('blunder level table is displayed in the Statistics section', () => {
     assert.doesNotMatch(blunderStoreSection, /id="blunderStoreStatistics"/);
 });
 
+test('digest mode inserts 10 percent of the viewport height above the Statistics section', () => {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
+    const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'RollRecall.css'), 'utf8');
+
+    assert.ok(html.indexOf('id="statisticsSpacer"') < html.indexOf('id="statisticsSection"'));
+    assert.match(css, /body\.digesting\s+#statisticsSpacer\s*\{[^}]*height:\s*10vh;/is);
+});
+
 test('app locks to the current device orientation to prevent auto-rotation', () => {
     const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
 

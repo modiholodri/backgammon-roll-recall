@@ -9,10 +9,18 @@ function loadSupportingFunctions(context) {
     vm.runInContext(source, context, { filename: 'SupportingFunctions.js' });
 }
 
-test('fetching blunders collapses the Blunder Store and Settings sections', async () => {
+test('fetching blunders collapses other sections and moves Statistics below the digest view', async () => {
     const collapsedSections = [];
+    const bodyClasses = [];
     const context = vm.createContext({
         document: {
+            body: {
+                classList: {
+                    add(className) {
+                        bodyClasses.push(className);
+                    },
+                },
+            },
             getElementById(id) {
                 if (id === 'challengeOrder') {
                     return { value: 'level' };
@@ -40,7 +48,8 @@ test('fetching blunders collapses the Blunder Store and Settings sections', asyn
     vm.runInContext(source, context, { filename: 'DigestBlunders.js' });
     vm.runInContext('fetchBlundersFromStore()', context);
     await new Promise((resolve) => setImmediate(resolve));
-    assert.deepEqual(collapsedSections, ['blunderStore', 'settings', 'heatMap']);
+    assert.deepEqual(collapsedSections, ['blunderStore', 'settings']);
+    assert.deepEqual(bodyClasses, ['digesting']);
 });
 
 test('swiping left and right moves through blunders on mobile', () => {
@@ -96,7 +105,7 @@ test('swiping left and right moves through blunders on mobile', () => {
     assert.equal(vm.runInContext('currentBlunder', context), 1);
 });
 
-test('board, move option, and delete interactions collapse the Blunder Store and Settings sections', async () => {
+test('board, move option, and delete interactions collapse other sections without hiding Statistics', async () => {
     const collapsedSections = [];
     const context = vm.createContext({
         collapseElements(sections) {
@@ -116,9 +125,9 @@ test('board, move option, and delete interactions collapse the Blunder Store and
     await vm.runInContext('showNextBlunder(); checkSelectedMoveOption(); deleteCurrentBlunder()', context);
 
     assert.deepEqual(collapsedSections, [
-        'blunderStore', 'settings', 'heatMap',
-        'blunderStore', 'settings', 'heatMap',
-        'blunderStore', 'settings', 'heatMap',
+        'blunderStore', 'settings',
+        'blunderStore', 'settings',
+        'blunderStore', 'settings',
     ]);
 });
 

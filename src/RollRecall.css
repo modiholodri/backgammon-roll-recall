@@ -102,6 +102,14 @@ canvas {
     padding-inline: 0.75rem;
 }
 
+#statisticsSpacer {
+    height: 0;
+}
+
+body.digesting #statisticsSpacer {
+    height: 10vh;
+}
+
 .btn-outline-primary {
     border-color: var(--button-primary);
     margin-top: 15px;
