@@ -78,3 +78,83 @@ test('settings migrate the classic board theme and persist challenge order and s
     assert.equal(elements.get('showStatisticDetails').checked, false);
     assert.equal(vm.runInContext('showStatisticDetails', context), false);
 });
+
+test('a 0.009 lost-equity blunder displays its performance rating', () => {
+    const performanceMessage = { innerHTML: '' };
+    const timesAsked = { textContent: '' };
+    const questionLevel = { textContent: '' };
+    const elements = new Map([
+        ['performanceMessage', performanceMessage],
+        ['timesAsked', timesAsked],
+        ['questionLevel', questionLevel],
+    ]);
+    const context = vm.createContext({
+        document: {
+            getElementById(id) {
+                return elements.get(id) || null;
+            },
+        },
+        blunders: [{ timesAsked: 1, totalLostEquity: 0.009 }],
+        currentBlunder: 0,
+        showStatisticDetails: true,
+        console: { log() {}, error() {} },
+    });
+
+    const blunderSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'Blunder.js'), 'utf8');
+    vm.runInContext(blunderSource, context, { filename: 'Blunder.js' });
+    vm.runInContext('new Blunder(blunders[0]).showStatistics()', context);
+
+    assert.match(performanceMessage.innerHTML, />4\.5</);
+    assert.match(performanceMessage.innerHTML, />9\.0</);
+});
+
+test('updating a 0.011 lost-equity answer stores and displays a 5.5 PR', async () => {
+    const performanceMessage = { innerHTML: '' };
+    const timesAsked = { textContent: '' };
+    const questionLevel = { textContent: '' };
+    let storedChanges = null;
+    let levelStatsUpdates = 0;
+    const elements = new Map([
+        ['acceptedLostEquity', { value: '0.011' }],
+        ['performanceMessage', performanceMessage],
+        ['timesAsked', timesAsked],
+        ['questionLevel', questionLevel],
+    ]);
+    const context = vm.createContext({
+        document: {
+            getElementById(id) {
+                return elements.get(id) || null;
+            },
+        },
+        blunderStore: {
+            updateBlunder(id, changes) {
+                storedChanges = changes;
+                return Promise.resolve();
+            },
+            updateLevelStats() {
+                levelStatsUpdates++;
+                return Promise.resolve();
+            },
+        },
+        showStatisticDetails: true,
+        console: { log() {}, error() {} },
+    });
+
+    const blunderSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'Blunder.js'), 'utf8');
+    vm.runInContext(blunderSource, context, { filename: 'Blunder.js' });
+    vm.runInContext(`
+        const blunder = new Blunder({
+            positionID: 'pos',
+            matchID: 'match',
+            timesAsked: 0,
+            totalLostEquity: 0,
+        });
+        blunder.updateStatistics({ lostEquityValue: -0.011 });
+    `, context);
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.equal(storedChanges.timesAsked, 1);
+    assert.equal(storedChanges.totalLostEquity, 0.011);
+    assert.equal(levelStatsUpdates, 1);
+    assert.match(performanceMessage.innerHTML, />5\.5</);
+});
