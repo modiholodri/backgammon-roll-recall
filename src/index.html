@@ -262,17 +262,13 @@
             lockAppToCurrentOrientation();
             setupFullscreenPrompt();
 
-            // wait for settings to load, then continue initialization
-            (async function() {
-                try {
-                    loadSettings();
-                } catch (err) {
-                    console.error('Failed to load settings:', err);
-                }
+            try {
+                loadSettings();
+            } catch (err) {
+                console.error('Failed to load settings:', err);
+            }
 
-                // proceed with the rest of the startup once settings are loaded
-                destroyBoardChart("Not loaded yet...");
-            })();
+            destroyBoardChart("Not loaded yet...");
 
             checkLocalStorageAvailable();
             createBoard();

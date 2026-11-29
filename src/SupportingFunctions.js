@@ -58,7 +58,16 @@ function themeSelectionChanged() {
     let theme = document.getElementById('themeSelection').value;
 
     if (theme === 'system-theme') { // Check the system theme
-        const isLightMode = window.matchMedia('(prefers-color-scheme: light)').matches;
+        const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
+        const isLightMode = systemTheme.matches;
+        if (typeof systemTheme.addEventListener === 'function' && !systemTheme.themeChangeListenerAdded) {
+            systemTheme.addEventListener('change', () => {
+                if (document.getElementById('themeSelection')?.value === 'system-theme') {
+                    themeSelectionChanged();
+                }
+            });
+            systemTheme.themeChangeListenerAdded = true;
+        }
         if (isLightMode) theme = 'light-theme';
         else theme = 'dark-theme';
     }

@@ -1,6 +1,3 @@
-// load the settings once the DOM is ready
-document.addEventListener('DOMContentLoaded', loadSettings);
-
 // Save settings to localStorage before the page is unloaded
 window.addEventListener('beforeunload', saveSettings);
 
