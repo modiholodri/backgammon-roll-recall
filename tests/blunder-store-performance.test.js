@@ -258,8 +258,9 @@ test('delete indubitable blunders prompts for each candidate and keeps only the 
 
 test('blunder store statistics refresh even while the section is open', async () => {
     const records = [
-        { positionID: 'l1', matchID: 'm1', level: 1, timesAsked: 3 },
-        { positionID: 'l2', matchID: 'm2', level: 2, timesAsked: 5 },
+        { positionID: 'l1', matchID: 'm1', level: 1, timesAsked: 3, totalLostEquity: 0.03 },
+        { positionID: 'l2', matchID: 'm2', level: 2, timesAsked: 5, totalLostEquity: 0.10 },
+        { positionID: 'unasked', matchID: 'm3', level: 0, timesAsked: 0, totalLostEquity: 99 },
     ];
     const harness = createBlunderStore({
         resetPerformance: false,
@@ -272,9 +273,12 @@ test('blunder store statistics refresh even while the section is open', async ()
 
     assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|1\|1\|/);
     assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|2\|1\|/);
-    assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|∑\|2\|/);
+    assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|∑\|3\|/);
     assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|Total Asked\|8\|/);
-    assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|Average Level\|1\.50\|/);
+    assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|Average Level\|1\.00\|/);
+    assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|PR\|8\.1\|/);
+    assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|ER\|16\.3\|/);
+    assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|Ego Bruising Scale\|Intermediate\|/);
 });
 
 test('sample blunders are not downloaded when the store already has data', async () => {
