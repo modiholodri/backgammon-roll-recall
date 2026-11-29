@@ -15,7 +15,7 @@ The basic process is as follows:
 - [Play a Match in GNU](#Play-a-Match-in-GNU)
 - [Analyze the Match with GNU](#Analyze-the-Match-with-GNU)
 - [Export the Match from GNU](#Export-the-Match-from-GNU)
-- [Extract Blunders in BG Roll Recall](#Extract-Bklunders-in-BG-Roll-Recall)
+- [Extract Blunders in BG Roll Recall](#-extract-blunders-in-bg-roll-recall)
 - [Digest Blunders in BG Roll Recall](#Face-the-Mistakes-in-BG-Roll-Recall)
 
 
@@ -79,7 +79,7 @@ The Chances are the Winning Chances, but arranged a little bit differently.
 
 - Win Match - Lose Match
 - Win Gammon - Lose Gammon
-- Win Backgammon - Lose Gammon
+- Win Backgammon - Lose Backgammon
 
 ##### Heat Map
 
@@ -98,6 +98,28 @@ Positions that have not yet been asked are counted as one attempt in modes weigh
 The Blunder Store is used to show basic statistics and manage your blunders. 
 Click on the Blunder Store heading to refresh the statistics.
 The Statistics section shows blunder counts by level, plus the total number of questions asked and the average blunder level.
+
+- **Blunder Level** starts at 0 and changes after an answer. A lost-equity value below the **Accepted Lost Equity** threshold moves the blunder one level up; a value at or above the threshold moves it one level down, with Level 0 as the minimum.
+- **Times Asked** counts how many times a blunder has been answered.
+- **Total Asked** is the sum of Times Asked across all blunders.
+- **Average Level** is the sum of all blunder levels divided by the number of blunders.
+- **Average Lost Equity** is the sum of lost equity across answered blunders divided by Times Asked. This is the value used for the performance metrics.
+- **PR (Performance Rating)** is Average Lost Equity multiplied by 500.
+- **ER (Error Rate)** is Average Lost Equity multiplied by 1000.
+- **Ego-Bruising Scale** describes Average Lost Equity by the following ranges:
+
+| Ego-Bruising Scale | Average Lost Equity |
+|---|---:|
+| Supernatural | ≤ 0.002 |
+| World Class | > 0.002 and ≤ 0.005 |
+| Expert | > 0.005 and ≤ 0.008 |
+| Advanced | > 0.008 and ≤ 0.012 |
+| Intermediate | > 0.012 and ≤ 0.018 |
+| Hobbyist | > 0.018 and ≤ 0.026 |
+| Beginner | > 0.026 and ≤ 0.035 |
+| Awful | > 0.035 |
+
+The PR, ER and Ego-Bruising Scale are shown as **Unrated** until at least one blunder has been answered.
 
 - **Import** reads blunders stored as JSON file.
 - **Extract** gets the blunders from a GNU Analysis file in HTML format.
