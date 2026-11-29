@@ -258,8 +258,8 @@ test('delete indubitable blunders prompts for each candidate and keeps only the 
 
 test('blunder store statistics refresh even while the section is open', async () => {
     const records = [
-        { positionID: 'l1', matchID: 'm1', level: 1 },
-        { positionID: 'l2', matchID: 'm2', level: 2 },
+        { positionID: 'l1', matchID: 'm1', level: 1, timesAsked: 3 },
+        { positionID: 'l2', matchID: 'm2', level: 2, timesAsked: 5 },
     ];
     const harness = createBlunderStore({
         resetPerformance: false,
@@ -273,6 +273,8 @@ test('blunder store statistics refresh even while the section is open', async ()
     assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|1\|1\|/);
     assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|2\|1\|/);
     assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|∑\|2\|/);
+    assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|Total Asked\|8\|/);
+    assert.match(harness.context.document.getElementById('blunderStoreStatistics').innerHTML, /\|Average Level\|1\.50\|/);
 });
 
 test('sample blunders are not downloaded when the store already has data', async () => {
