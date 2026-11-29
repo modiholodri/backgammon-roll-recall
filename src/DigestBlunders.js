@@ -32,7 +32,10 @@ function challengeOrderChanged() {
 }
 
 function collapseDigestSections() {
-    collapseElements(['blunderStore', 'settings', 'heatMap']);
+    collapseElements(['blunderStore', 'settings']);
+    if (typeof document !== 'undefined') {
+        document.body?.classList.add('digesting');
+    }
 }
 
 function showNextBlunder() {
