@@ -81,7 +81,7 @@ class Blunder {
         const questionLevel = document.getElementById('questionLevel');
         if (showStatisticDetails) {
             timesAsked.textContent = this.timesAsked + " x Asked";
-            questionLevel.textContent = "Q Level " + this.level;
+            questionLevel.textContent = "Level " + this.level;
         }
         else {
             timesAsked.textContent = '';
