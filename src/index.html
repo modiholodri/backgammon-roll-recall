@@ -39,10 +39,10 @@
             <button id="moveOption5" type="button" class="btn btn-outline-primary" style="font-size: 1.25rem;" onclick="selectMoveOption(this); checkSelectedMoveOption()">Move Option 5</button>
         </div>
 
-        <!-- Blunder Statistics -->
+        <!-- Blunder Info -->
         <div class="input-group" style="padding: 0px; margin: 0px;">
             <button id="deleteBlunder" type="button" class="btn btn-outline-primary" onclick="deleteCurrentBlunder()">🗑️</button>
-            <span title="Blunder Statistics" class="form-control centered" style="color: gray; background-color: black; border: 0cap; padding:0px; margin: 0px;">
+            <span title="Blunder Info" class="form-control centered" style="color: gray; background-color: black; border: 0cap; padding:0px; margin: 0px;">
                 <span id="moveDisplay" style="padding-bottom: 10px;" onclick="showNextBlunder()"><p></p></span>
                 <span style="display: flex; width: 100%; color: blue; font-size: 0.5rem">
                     <span style="text-align: center; flex: 0.33;">Equity</span>
@@ -63,7 +63,6 @@
                 Statistics ⇅
             </h3>
             <div id="statistics" class="collapse">
-                <h5>Blunder Levels</h5>
                 <div id="blunderStoreStatistics" class="text-center" style="color: gray;"></div>
                 <h5>Heat Map</h5>
                 <div class="input-group mt-2">
