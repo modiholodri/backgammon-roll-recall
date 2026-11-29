@@ -8,64 +8,72 @@ If you lose more equity than accepted, the blunder goes one level down.
 You can select either to get the blunders with the lowest level or the highest PR first.
 Once you master a blunder it will be asked less frequent.
 
-Before you start [Adjust the GNU Settings](#Adjust-the-GNU-Settings).
+Before you start Adjust the GNU Settings. Instructions can be found at the end of this ReadMe.
 
-The basic process is as follows:
+### Basic Preparation
 
-- [Play a Match in GNU](#Play-a-Match-in-GNU)
-- [Analyze the Match with GNU](#Analyze-the-Match-with-GNU)
-- [Export the Match from GNU](#Export-the-Match-from-GNU)
-- [Extract Blunders in BG Roll Recall](#-extract-blunders-in-bg-roll-recall)
-- [Digest Blunders in BG Roll Recall](#Face-the-Mistakes-in-BG-Roll-Recall)
+The basic process to prepare BG Roll Recall on your mobile phone is as follows:
 
+- Play a Match in GNU
+- Analyze the Match with GNU
+- Export the Match from GNU
+- Extract Blunders in BG Roll Recall
+- Export Blunders from BG Roll Recall
+- Import Blunders in BG Roll Recall
+- Digest Blunders in BG Roll Recall
 
-### 💻 Play a Match in GNU
+Headings including a 💻 should be performed on a computer and headings including a 📱on the mobile phone.
+
+##### 💻 Play a Match in GNU
 
 Click on New and select the options according to your match preferences. 
 For tips and tricks how to play against GNU read the GNU User Manual.
 
 
-### 💻 Analyze the Match with GNU
+##### 💻 Analyze the Match with GNU
 
 In the menu go to Analyze - Analyze Match or Session. 
 It'll take a minute or two until GNU did it's calculations.
 
 
-### 💻 Export the Match from GNU
+##### 💻 Export the Match from GNU
 
 After the match has been analyzed click on **Save**. 
 You can leave the default name as it is but select HTML as file format.
 
 
-### 💻 Extract Blunders in BG Roll Recall
+##### 💻 Extract Blunders in BG Roll Recall
 
 Click the **Extract** button and select all the analysis files from which you want to extract the blunders. 
 Multiple files can be selected at once. BG Roll Recall extracts the blunders only once.
 
-### 💻 Export Blunders from BG Roll Recall
+##### 💻 Export Blunders from BG Roll Recall
 
 Click the **Export** button and save the blunder file, so that it can be imported in the mobile phone.
 Send the blunders to your mobile phone via Telegram or a similar app.
 
-### 📱 Import Blunders in BG Roll Recall
+##### 📱 Import Blunders in BG Roll Recall
 
 Save the blunders from Telegram to your phone.
 Click the **Import** button and select the saved file. 
 
-### 📱 Digest Blunders in BG Roll Recall
+##### 📱 Digest Blunders in BG Roll Recall
 
 Extracted mistakes are converted into question/answer situations.
 A question contains up to five moves.
 To answer a question just select a move from the available options by clicking on it.
 
-Basic operation includes...
+### Digesting Blunders
+
+Basic operation to digest (learn from) your blunders includes...
+- Click on an Option to answer the question.
+- Click on the board or the move Info to go to the next question.
+- Click on the Recycle Bin 🗑️ to delete the question.
+- Click on the Recycle icon ♻️ to show the answers without answering the question.
+
+Optionally you can...
 - Click on Roll Recall to toggle full screen mode.
 - Click on the Ego-Bruising Scale to show/hide additional information like the Performance Rating, the Error Rate, the Question Level and the Times Asked.
-- Click on the board to go to the next question.
-- Click on an Option to answer the question.
-- Click on the Recycle Bin to delete the question.
-- Click on the Move Info to go to the next question.
-- Click on the Recycle icon to show the answers without answering the question.
 
 More information is shown...
 
@@ -81,22 +89,10 @@ The Chances are the Winning Chances, but arranged a little bit differently.
 - Win Gammon - Lose Gammon
 - Win Backgammon - Lose Backgammon
 
-##### Heat Map
+### Statistics
 
-The Heat Map summarizes move data from the Blunder Store on a separate board. Choose what the bars represent from the Heat Map selector:
-
-- **Where a checker has been missed** shows the starting points of analyzed moves, weighted by lost equity and how often the position was asked.
-- **Where a checker should have been put** shows the destination points of each position's best move, weighted by how often the position was asked.
-- **Where the most equity has been lost** shows the destination points of analyzed moves, weighted by lost equity and how often the position was asked.
-- **Most frequent mistake** counts losing moves equally, regardless of lost equity, weighted by how often the position was asked. Best moves are excluded.
-- **Best-move destinations across blunders** shows the destination points of each position's best move, counted once per position regardless of how often it was asked.
-
-Positions that have not yet been asked are counted as one attempt in modes weighted by asks. Red bars indicate mistakes; green bars indicate best or non-losing moves.
-
-##### Blunder Store
-
-The Blunder Store is used to show basic statistics and manage your blunders. 
-Click on the Blunder Store heading to refresh the statistics.
+Shows basic statistics concerning your blunders. 
+Click on the Statistics heading to refresh the statistics.
 The Statistics section shows blunder counts by level, plus the total number of questions asked and the average blunder level.
 
 - **Blunder Level** starts at 0 and changes after an answer. A lost-equity value below the **Accepted Lost Equity** threshold moves the blunder one level up; a value at or above the threshold moves it one level down, with Level 0 as the minimum.
@@ -121,6 +117,22 @@ The Statistics section shows blunder counts by level, plus the total number of q
 
 The PR, ER and Ego-Bruising Scale are shown as **Unrated** until at least one blunder has been answered.
 
+##### Heat Map
+
+The Heat Map summarizes move data from the Blunder Store on a separate board. Choose what the bars represent from the Heat Map selector:
+
+- **Where a checker has been missed** shows the starting points of analyzed moves, weighted by lost equity and how often the position was asked.
+- **Where a checker should have been put** shows the destination points of each position's best move, weighted by how often the position was asked.
+- **Where the most equity has been lost** shows the destination points of analyzed moves, weighted by lost equity and how often the position was asked.
+- **Most frequent mistake** counts losing moves equally, regardless of lost equity, weighted by how often the position was asked. Best moves are excluded.
+- **Best-move destinations across blunders** shows the destination points of each position's best move, counted once per position regardless of how often it was asked.
+
+Positions that have not yet been asked are counted as one attempt in modes weighted by asks. Red bars indicate mistakes; green bars indicate best or non-losing moves.
+
+### Blunder Store
+
+The Blunder Store is used  manage your blunders. 
+
 - **Import** reads blunders stored as JSON file.
 - **Extract** gets the blunders from a GNU Analysis file in HTML format.
 - **Export** exports the blunders in the Blunder Store as JSON file.
@@ -128,7 +140,7 @@ The PR, ER and Ego-Bruising Scale are shown as **Unrated** until at least one bl
 - Select **Reset performance on import/export** to reset the level, times asked, and total lost equity for imported or exported blunders. This does not change the saved data when exporting.
 - **Delete All** deletes all blunders in the Blunder Store.
 
-##### Settings
+### Settings
 
 In the Settings you can adjust the equity values to your skills level.
 
@@ -142,11 +154,11 @@ In the Settings you can adjust the equity values to your skills level.
 You can select a dark, light or system theme.
 The board background stays black in every theme; Moss, Walnut and Ocean themes change the points and checker colors.
 
-##### Tip of the Day
+### Tip of the Day
 
 Shows useful stuff concerning Backgammon. Click on the Tip of the Day heading to show the next tip.
 
-## Adjust the GNU Settings
+### Adjust the GNU Settings
 
 The GNU Settings have to be adjusted only once.
 
