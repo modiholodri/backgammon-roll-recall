@@ -16,23 +16,28 @@ class Blunder {
 
     updateStatistics(selectedMove) {
         const acceptedLostEquityElement = document.getElementById('acceptedLostEquity');
-        const acceptedLostEquity = Math.abs(Number(acceptedLostEquityElement.value));
+        const acceptedLostEquity = Math.abs(Number(acceptedLostEquityElement?.value) || 0);
+        const lostEquity = Math.abs(Number(selectedMove?.lostEquityValue) || 0);
 
         this.timesAsked++;
-        if (selectedMove.lostEquityValue < acceptedLostEquity) {
+        if (lostEquity < acceptedLostEquity) {
             this.level++;
         }
         else {
             if (this.level > 0 ) this.level--;
-            this.totalLostEquity += selectedMove.lostEquityValue;
         }
+
+        this.totalLostEquity = Math.round(((Number(this.totalLostEquity) || 0) + lostEquity) * 1000.0) / 1000.0;
 
         blunderStore.updateBlunder([this.positionID, this.matchID], {
             level: this.level,
             timesAsked: this.timesAsked,
-            totalLostEquity: Math.round(this.totalLostEquity * 1000.0) / 1000.0,
+            totalLostEquity: this.totalLostEquity,
         }).then(() => {
             this.showStatistics();
+            if (typeof blunderStore.updateLevelStats === 'function') {
+                blunderStore.updateLevelStats();
+            }
             console.log('Blunder statistics updated successfully');
         }).catch((error) => {
             console.error('Failed to update blunder statistics', error);
@@ -68,7 +73,7 @@ class Blunder {
                                </span>`;
         }
         
-        performanceMessage.innerHTML = performanceHTML;
+        blunderPerformance.innerHTML = performanceHTML;
 
 
 
