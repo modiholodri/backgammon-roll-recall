@@ -54,13 +54,14 @@
         </div>
 
 
-        <!-- Heat Map -->
-        <section id="heatMapSection" class="container" style="padding: 0; margin-top: 0.5rem;">
+        <!-- Statistics -->
+        <section id="statisticsSection" class="container" style="padding: 0; margin-top: 0.5rem;">
             <hr class="rounded">
-            <h3 id="heatMapToggle" type="button" data-toggle="collapse" data-target="#heatMap" aria-expanded="false" aria-controls="heatMap">
-                Heat Map ⇅
+            <h3 id="statisticsToggle" type="button" data-toggle="collapse" data-target="#statistics" aria-expanded="false" aria-controls="statistics">
+                Statistics ⇅
             </h3>
-            <div id="heatMap" class="collapse">
+            <div id="statistics" class="collapse">
+                <h5>Heat Map</h5>
                 <div class="input-group mt-2">
                     <span class="input-group-text">Heat Map</span>
                     <select id="heatMapTypeSelection" title="Heat Map Type" class="form-select" onchange="setHeatMapType(this.value)">
@@ -294,19 +295,19 @@
 
             switch (elementName) {
                 case 'readMe':
-                    collapseElements(['settings', 'blunderStore', 'heatMap', 'tipOfTheDay']);
+                    collapseElements(['settings', 'blunderStore', 'statistics', 'tipOfTheDay']);
                     break;
                 case 'settings':
-                    collapseElements(['readMe', 'blunderStore', 'heatMap', 'tipOfTheDay']);
+                    collapseElements(['readMe', 'blunderStore', 'statistics', 'tipOfTheDay']);
                     break;
                 case 'blunderStore':
-                    collapseElements(['readMe', 'settings', 'heatMap', 'tipOfTheDay']);
+                    collapseElements(['readMe', 'settings', 'statistics', 'tipOfTheDay']);
                     break;
-                case 'heatMap':
+                case 'statistics':
                     collapseElements(['readMe', 'settings', 'blunderStore', 'tipOfTheDay']);
                     break;
                 case 'tipOfTheDay':
-                    collapseElements(['readMe', 'settings', 'blunderStore', 'heatMap']);
+                    collapseElements(['readMe', 'settings', 'blunderStore', 'statistics']);
                     break;
             }
         }
@@ -351,7 +352,7 @@
                 const elementJustShown = collapseElement.classList.contains('show');
                 if (elementJustShown) {
                     autoCollapse(elementName);
-                    if (elementName === 'heatMap') {
+                    if (elementName === 'statistics') {
                         requestAnimationFrame(() => {
                             setHeatMapCanvasHeight();
                             if (heatMapChart) heatMapChart.resize();
@@ -362,7 +363,7 @@
         }
 
         addToggleListener('blunderStore');
-        addToggleListener('heatMap');
+        addToggleListener('statistics');
         addToggleListener('readMe');
         addToggleListener('settings');
     </script>
