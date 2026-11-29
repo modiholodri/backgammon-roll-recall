@@ -57,10 +57,12 @@
         <!-- Statistics -->
         <section id="statisticsSection" class="container" style="padding: 0; margin-top: 0.5rem;">
             <hr class="rounded">
-            <h3 id="statisticsToggle" type="button" data-toggle="collapse" data-target="#statistics" aria-expanded="false" aria-controls="statistics">
+            <h3 id="statisticsToggle" type="button" data-toggle="collapse" data-target="#statistics" aria-expanded="false" aria-controls="statistics" onclick="blunderStore.updateLevelStats()">
                 Statistics ⇅
             </h3>
             <div id="statistics" class="collapse">
+                <h5>Blunder Levels</h5>
+                <div id="blunderStoreStatistics" class="text-center" style="color: gray;"></div>
                 <h5>Heat Map</h5>
                 <div class="input-group mt-2">
                     <span class="input-group-text">Heat Map</span>
@@ -86,13 +88,10 @@
         <!-- Blunder Store -->
         <section id="blunderStoreSection" class="container">
             <hr class="rounded">
-            <h3 id="blunderStoreToggle" type="button" data-toggle="collapse" data-target="#blunderStore" aria-expanded="false" aria-controls="blunderStore" onclick="blunderStore.updateLevelStats()">
+            <h3 id="blunderStoreToggle" type="button" data-toggle="collapse" data-target="#blunderStore" aria-expanded="false" aria-controls="blunderStore">
                 Blunder Store ⇅
             </h3>
             <div id="blunderStore" class="collapse centered" data-bs-toggle="collapse">
-                <!-- Blunder Store Statistics -->
-                <div id="blunderStoreStatistics" class="text-center" style="color: gray;"></div>
-                <br>
                 <div>
                     <button id="import" type="button" class="btn btn-outline-primary" onclick="blunderStore.importJSON()">Import</button>
                     <button id="extractBlunders" type="button" class="btn btn-outline-primary" onclick="extractBlunders()">Extract</button>

@@ -20,6 +20,19 @@ test('mobile button controls are explicit and tap-friendly on iPhone Safari', ()
     assert.match(html, /<button[^>]*id="downloadSampleBlunders"[^>]*type="button"/is);
 });
 
+test('blunder level table is displayed in the Statistics section', () => {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
+    const statisticsSection = html.match(/<section id="statisticsSection"[\s\S]*?<\/section>/)?.[0];
+    const blunderStoreSection = html.match(/<section id="blunderStoreSection"[\s\S]*?<\/section>/)?.[0];
+
+    assert.ok(statisticsSection);
+    assert.ok(blunderStoreSection);
+    assert.match(statisticsSection, /<h5>Blunder Levels<\/h5>/);
+    assert.match(statisticsSection, /id="blunderStoreStatistics"/);
+    assert.match(statisticsSection, /id="statisticsToggle"[^>]*onclick="blunderStore\.updateLevelStats\(\)"/);
+    assert.doesNotMatch(blunderStoreSection, /id="blunderStoreStatistics"/);
+});
+
 test('app locks to the current device orientation to prevent auto-rotation', () => {
     const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
 
