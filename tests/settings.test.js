@@ -4,6 +4,60 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
+test('loadSettings applies stored app and board themes once', () => {
+    const values = new Map([
+        ['themeSelection', 'dark-theme'],
+        ['boardThemeSelection', 'walnut'],
+    ]);
+    const elements = new Map([
+        ['themeSelection', { value: '' }],
+        ['challengeOrder', { value: '' }],
+        ['showStatisticDetails', { checked: false }],
+        ['boardThemeSelection', { value: '' }],
+        ['heatMapTypeSelection', { value: '' }],
+        ['acceptedLostEquity', { value: '' }],
+        ['doubtfulLostEquity', { value: '' }],
+        ['prettyBadLostEquity', { value: '' }],
+        ['veryBadLostEquity', { value: '' }],
+    ]);
+    let appThemeLoads = 0;
+    let boardThemeLoads = 0;
+    let loadedBoardTheme = '';
+    const context = vm.createContext({
+        document: {
+            getElementById(id) {
+                return elements.get(id) || null;
+            },
+        },
+        window: { addEventListener() {} },
+        localStorage: {
+            getItem(key) {
+                return values.get(key) ?? null;
+            },
+            setItem(key, value) {
+                values.set(key, String(value));
+            },
+        },
+        themeSelectionChanged() {
+            appThemeLoads++;
+        },
+        setBoardTheme(themeName) {
+            boardThemeLoads++;
+            loadedBoardTheme = themeName;
+        },
+    });
+
+    const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'Settings.js'), 'utf8');
+    vm.runInContext(source, context, { filename: 'Settings.js' });
+    vm.runInContext('loadSettings()', context);
+
+    assert.equal(elements.get('themeSelection').value, 'dark-theme');
+    assert.equal(elements.get('boardThemeSelection').value, 'walnut');
+    assert.equal(appThemeLoads, 1);
+    assert.equal(boardThemeLoads, 1);
+    assert.equal(loadedBoardTheme, 'walnut');
+});
+
 test('settings migrate the classic board theme and persist challenge order and statistic details', () => {
     const values = new Map([['boardThemeSelection', 'classic']]);
     const performanceMessage = { innerHTML: '' };
