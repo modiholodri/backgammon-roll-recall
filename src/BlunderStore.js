@@ -18,6 +18,17 @@ function getBlunderMaxLostEquity(blunder) {
     return values.length > 0 ? Math.max(...values) : 0;
 }
 
+function getEgoBruisingScale(normalizedRate) {
+    if (normalizedRate <= 0.002) return 'Supernatural';
+    if (normalizedRate <= 0.005) return 'World Class';
+    if (normalizedRate <= 0.008) return 'Expert';
+    if (normalizedRate <= 0.012) return 'Advanced';
+    if (normalizedRate <= 0.018) return 'Intermediate';
+    if (normalizedRate <= 0.026) return 'Hobbyist';
+    if (normalizedRate <= 0.035) return 'Beginner';
+    return 'Awful';
+}
+
 class BlunderStore extends Dexie {
     constructor() {
         super(DB_NAME);
@@ -193,9 +204,18 @@ class BlunderStore extends Dexie {
         const totalAsked = all.reduce((sum, b) => sum + (Number(b?.timesAsked) || 0), 0);
         const levelTotal = all.reduce((sum, b) => sum + (Number(b?.level) || 0), 0);
         const averageLevel = total > 0 ? levelTotal / total : 0;
+        const answeredBlunders = all.filter((b) => (Number(b?.timesAsked) || 0) > 0);
+        const answeredAsked = answeredBlunders.reduce((sum, b) => sum + (Number(b.timesAsked) || 0), 0);
+        const answeredLostEquity = answeredBlunders.reduce((sum, b) => sum + (Number(b.totalLostEquity) || 0), 0);
+        const averageLostEquity = answeredAsked > 0 ? answeredLostEquity / answeredAsked : 0;
+        const performanceRating = averageLostEquity * 500.0;
+        const errorRate = averageLostEquity * 1000.0;
+        const egoBruisingScale = answeredAsked > 0
+            ? getEgoBruisingScale(averageLostEquity)
+            : 'Unrated';
         let levels = '';
         if (total > 0) levels = parts.join('\n') + '\n';
-        const statisticsTable = `|Level|Blunders|\n|:-:|:-:|\n${levels}|∑|${total}|\n\n|Metric|Value|\n|:-:|:-:|\n|Total Asked|${totalAsked}|\n|Average Level|${averageLevel.toFixed(2)}|`;
+        const statisticsTable = `|Level|Blunders|\n|:-:|:-:|\n${levels}|∑|${total}|\n\n|Metric|Value|\n|:-:|:-:|\n|Total Asked|${totalAsked}|\n|Average Level|${averageLevel.toFixed(2)}|\n|PR|${answeredAsked > 0 ? performanceRating.toFixed(1) : 'Unrated'}|\n|ER|${answeredAsked > 0 ? errorRate.toFixed(1) : 'Unrated'}|\n|Ego Bruising Scale|${egoBruisingScale}|`;
         const htmlStatisticsTable = marked.parse(statisticsTable);
 
         blunderStoreStatistics.innerHTML = htmlStatisticsTable;
