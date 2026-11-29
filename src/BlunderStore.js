@@ -190,9 +190,12 @@ class BlunderStore extends Dexie {
             .map(entry => `|${entry.k}|${entry.v}|`);
 
         const total = all.length;
+        const totalAsked = all.reduce((sum, b) => sum + (Number(b?.timesAsked) || 0), 0);
+        const levelTotal = all.reduce((sum, b) => sum + (Number(b?.level) || 0), 0);
+        const averageLevel = total > 0 ? levelTotal / total : 0;
         let levels = '';
         if (total > 0) levels = parts.join('\n') + '\n';
-        const statisticsTable = `|Level|Blunders|\n|:-:|:-:|\n${levels}|∑|${total}|`;
+        const statisticsTable = `|Level|Blunders|\n|:-:|:-:|\n${levels}|∑|${total}|\n\n|Metric|Value|\n|:-:|:-:|\n|Total Asked|${totalAsked}|\n|Average Level|${averageLevel.toFixed(2)}|`;
         const htmlStatisticsTable = marked.parse(statisticsTable);
 
         blunderStoreStatistics.innerHTML = htmlStatisticsTable;

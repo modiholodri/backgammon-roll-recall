@@ -97,6 +97,7 @@ Positions that have not yet been asked are counted as one attempt in modes weigh
 
 The Blunder Store is used to show basic statistics and manage your blunders. 
 Click on the Blunder Store heading to refresh the statistics.
+The Statistics section shows blunder counts by level, plus the total number of questions asked and the average blunder level.
 
 - **Import** reads blunders stored as JSON file.
 - **Extract** gets the blunders from a GNU Analysis file in HTML format.
