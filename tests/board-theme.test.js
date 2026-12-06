@@ -72,6 +72,35 @@ test('board theme changes update the canvas and chart palette', () => {
     assert.equal(updates, 2);
 });
 
+test('point fill plugin draws all 24 triangles using the selected theme colors', () => {
+    const chart = {
+        scales: {
+            x: { getPixelForValue(value) { return value * 10; } },
+            y: { getPixelForValue(value) { return value * 10; } },
+        },
+        ctx: null,
+    };
+    let fills = 0;
+    const ctx = {
+        fillStyle: '',
+        save() {},
+        restore() {},
+        beginPath() {},
+        moveTo() {},
+        lineTo() {},
+        closePath() {},
+        fill() { fills++; },
+    };
+    chart.ctx = ctx;
+
+    vm.runInContext("setBoardTheme('walnut'); generatePointNumbers()", context);
+    context.testChart = chart;
+    vm.runInContext('pointFillAnnotations.beforeDatasetsDraw(testChart)', context);
+
+    assert.equal(fills, 24);
+    assert.equal(ctx.fillStyle, 'rgba(88, 45, 24, 0.75)');
+});
+
 test('unknown board themes restore the moss selection', () => {
     selection.value = 'unknown';
 
