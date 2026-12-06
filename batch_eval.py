@@ -1,0 +1,236 @@
+import argparse
+import json
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+
+
+DEFAULT_INPUT = "positions.txt"
+DEFAULT_OUTPUT = "results.json"
+DEFAULT_GNUBG = "gnubg"
+
+POSITION_ID_PATTERN = re.compile(r"^[A-Za-z0-9+/]+={0,2}$")
+HINT_EQUITY_PATTERN = re.compile(
+    r"^\s*(\d+)\.\s+(.+?)\s+Eq\.\s*:\s*"
+    r"([+-]?(?:\d+(?:\.\d*)?|\.\d+))"
+    r"(?:\s+\(([+-]?(?:\d+(?:\.\d*)?|\.\d+))\))?\s*$"
+)
+CHANCES_PATTERN = re.compile(
+    r"^\s*(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)"
+    r"\s+-\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s*$"
+)
+CUBE_DECISION_PATTERN = re.compile(r"^\s*(\d+)\.\s+(.+?)\s*$")
+
+
+def parse_position_entries(lines):
+    entries = []
+
+    for line_number, raw_line in enumerate(lines, start=1):
+        entry = raw_line.strip()
+        if not entry or entry.startswith("#"):
+            continue
+
+        parts = entry.split(":")
+        if len(parts) != 2:
+            raise ValueError(
+                f"Line {line_number}: expected PositionID:MatchID, got {entry!r}"
+            )
+
+        position_id, match_id = parts
+        if not POSITION_ID_PATTERN.fullmatch(position_id):
+            raise ValueError(f"Line {line_number}: invalid PositionID {position_id!r}")
+        if not POSITION_ID_PATTERN.fullmatch(match_id):
+            raise ValueError(f"Line {line_number}: invalid MatchID {match_id!r}")
+
+        entries.append((position_id, match_id))
+
+    return entries
+
+
+def build_commands(position_id, match_id, ply):
+    commands = [
+        "set cache 65536",
+        f"set evaluation chequerplay evaluation plies {ply}",
+        f"set evaluation cubedecision evaluation plies {ply}",
+    ]
+    commands.extend(
+        f"set evaluation movefilter {filter_ply} 0 0 8 0.160"
+        for filter_ply in range(1, ply + 1)
+    )
+    commands.extend(
+        [
+            "new game",
+            f"set board {position_id}",
+            f"set matchid {match_id}",
+            "hint",
+            "exit",
+        ]
+    )
+    return commands
+
+
+def parse_hint_output(raw_output):
+    lines = str(raw_output or "").splitlines()
+    moves = []
+    current_move = None
+
+    for line in lines:
+        equity_match = HINT_EQUITY_PATTERN.match(line)
+        if equity_match:
+            rank = int(equity_match.group(1))
+            label_and_move = equity_match.group(2).strip()
+            depth_match = re.search(r"\b(\d+)-ply\b", label_and_move, re.IGNORECASE)
+            depth = int(depth_match.group(1)) if depth_match else None
+            notation = (
+                label_and_move[depth_match.end() :].strip()
+                if depth_match
+                else label_and_move
+            )
+
+            current_move = {
+                "rank": rank,
+                "depth": depth,
+                "move": notation,
+                "equity": float(equity_match.group(3)),
+                "diff": (
+                    float(equity_match.group(4))
+                    if equity_match.group(4) is not None
+                    else 0.0
+                ),
+                "chances_percent": None,
+            }
+            moves.append(current_move)
+            continue
+
+        chances_match = CHANCES_PATTERN.match(line)
+        if chances_match and current_move is not None:
+            chance_values = [float(value) for value in chances_match.groups()]
+            current_move["chances_percent"] = {
+                "win": chance_values[0],
+                "win_gammon": chance_values[1],
+                "win_backgammon": chance_values[2],
+                "lose": chance_values[3],
+                "lose_gammon": chance_values[4],
+                "lose_backgammon": chance_values[5],
+            }
+            current_move = None
+            continue
+
+        cube_match = CUBE_DECISION_PATTERN.match(line)
+        if cube_match and not equity_match:
+            decision = cube_match.group(2).strip()
+            if any(
+                term in decision.lower()
+                for term in ("double", "take", "pass", "no double")
+            ):
+                moves.append(
+                    {
+                        "rank": int(cube_match.group(1)),
+                        "depth": None,
+                        "move": decision,
+                        "equity": None,
+                        "diff": None,
+                        "chances_percent": None,
+                    }
+                )
+
+    return moves
+
+
+def evaluate_position(gnubg, position_id, match_id, ply=4, timeout=300):
+    commands = build_commands(position_id, match_id, ply)
+
+    with tempfile.TemporaryDirectory(prefix="gnubg-eval-") as temp_dir:
+        command_file = Path(temp_dir) / "commands.txt"
+        command_file.write_text("\n".join(commands) + "\n", encoding="utf-8")
+
+        try:
+            process = subprocess.run(
+                [gnubg, "-t", "-q", "-l", "en", "-c", str(command_file)],
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                check=False,
+            )
+        except FileNotFoundError as error:
+            raise RuntimeError(
+                f"GNU Backgammon executable not found: {gnubg!r}. "
+                "Pass its path with --gnubg."
+            ) from error
+        except subprocess.TimeoutExpired as error:
+            raise RuntimeError(
+                f"GNU Backgammon timed out after {timeout} seconds while "
+                f"evaluating {position_id}:{match_id}"
+            ) from error
+
+    output = process.stdout
+    if process.stderr:
+        output = f"{output}\n{process.stderr}".strip()
+
+    if process.returncode != 0:
+        raise RuntimeError(
+            f"GNU Backgammon exited with status {process.returncode} while "
+            f"evaluating {position_id}:{match_id}:\n{output}"
+        )
+
+    if position_id not in output or match_id not in output:
+        raise RuntimeError(
+            f"GNU Backgammon did not load {position_id}:{match_id}. "
+            f"Command output:\n{output}"
+        )
+
+    return {
+        "id": f"{position_id}:{match_id}",
+        "position_id": position_id,
+        "match_id": match_id,
+        "evaluated_at_ply": ply,
+        "hint": parse_hint_output(output),
+        "raw_output": output.strip(),
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Evaluate PositionID:MatchID entries with GNU Backgammon's CLI."
+    )
+    parser.add_argument("input", nargs="?", default=DEFAULT_INPUT)
+    parser.add_argument("output", nargs="?", default=DEFAULT_OUTPUT)
+    parser.add_argument("--gnubg", default=DEFAULT_GNUBG, help="GNU Backgammon executable")
+    parser.add_argument("--ply", type=int, default=4, help="Evaluation depth (default: 4)")
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=300,
+        help="Maximum seconds per position (default: 300)",
+    )
+    args = parser.parse_args(argv)
+
+    if args.ply < 1:
+        parser.error("--ply must be at least 1")
+    if args.timeout < 1:
+        parser.error("--timeout must be at least 1")
+
+    input_path = Path(args.input)
+    output_path = Path(args.output)
+    entries = parse_position_entries(
+        input_path.read_text(encoding="utf-8").splitlines()
+    )
+
+    results = [
+        evaluate_position(
+            args.gnubg,
+            position_id,
+            match_id,
+            ply=args.ply,
+            timeout=args.timeout,
+        )
+        for position_id, match_id in entries
+    ]
+
+    output_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    print(f"Done. Wrote {len(results)} positions to {output_path}.")
+
+
+if __name__ == "__main__":
+    main()

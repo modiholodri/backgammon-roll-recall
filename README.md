@@ -162,6 +162,24 @@ Shows useful stuff concerning Backgammon. Click on the Tip of the Day heading to
 
 The GNU Settings have to be adjusted only once.
 
+### Higher-Ply Batch Evaluation
+
+The optional `batch_eval.py` script reevaluates PositionID/MatchID pairs through
+GNU Backgammon's text command interface; it does not require an embedded-Python
+build. Create a `positions.txt` file containing one `PositionID:MatchID` pair per
+line, then run:
+
+```bash
+python3 batch_eval.py
+```
+
+On Windows, use `python batch_eval.py`. The default output is `results.json`.
+Specify `--gnubg /path/to/gnubg` if the executable is not named `gnubg` on your
+PATH (for example, `--gnubg gnubg-cli.exe` on Windows). The script uses 4-ply
+checker-play and cube-decision evaluations by default, relaxes move filters, and
+stores ranked hints, equity, chances, and the raw CLI output in the JSON file.
+Use `--ply 2` to choose another evaluation depth.
+
 ###### GNU Player Settings
 
 Use Player 1 in GNU for all matches. Fill in your Player name in the GNU Player Settings.
