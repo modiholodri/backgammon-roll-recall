@@ -111,7 +111,7 @@ body.digesting #statisticsSpacer {
 }
 
 .btn-outline-primary {
-    border-color: var(--button-primary);
+    border-color: var(--border-accent);
     margin-top: 15px;
     font-size: 1.25rem;
     margin: 0.3rem;
@@ -119,7 +119,7 @@ body.digesting #statisticsSpacer {
 
 .btn-outline-primary.best-move-option {
     background-color: rgb(0, 0, 64);
-    border-color: var(--button-primary);
+    border-color: var(--border-accent);
     color: white;
 }
 
@@ -127,7 +127,7 @@ body.digesting #statisticsSpacer {
 .btn-outline-primary:active,
 .btn-outline-primary:focus {
     background-color: var(--button-primary);
-    border-color: var(--button-primary);
+    border-color: var(--border-accent);
 }
 
 .btn-secondary {
