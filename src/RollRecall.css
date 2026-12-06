@@ -235,6 +235,7 @@ hr.rounded {
     }
 
     #landscapePlayArea {
+        --landscape-choice-font-size: clamp(1rem, 3vh, 1.25rem);
         display: grid;
         grid-template-columns: minmax(4rem, 0.8fr) minmax(0, 3fr) minmax(7rem, 1fr);
         gap: clamp(0.25rem, 1.5vw, 0.75rem);
@@ -262,7 +263,7 @@ hr.rounded {
         min-width: 0;
         margin: 0;
         padding: 0.25rem;
-        font-size: clamp(0.85rem, 3vh, 1.25rem);
+        font-size: var(--landscape-choice-font-size);
     }
 
     #moveDisplay {
@@ -277,10 +278,18 @@ hr.rounded {
         display: none !important;
     }
 
-    #blunderInfo .btn {
-        margin: 0.15rem 0;
-        padding: 0.25rem;
-        font-size: clamp(0.9rem, 2.5vh, 1.2rem);
+    #deleteBlunder,
+    #submit {
+        display: block !important;
+        flex: 0 0 auto !important;
+        box-sizing: border-box;
+        width: 100% !important;
+        height: clamp(3rem, 8vh, 3.5rem) !important;
+        min-height: clamp(3rem, 8vh, 3.5rem) !important;
+        margin: 0.15rem 0 !important;
+        padding: 0.25rem !important;
+        font-size: clamp(1.5rem, 4vh, 1.75rem) !important;
+        line-height: 1 !important;
     }
 
     #blunderInfo table {
@@ -344,7 +353,7 @@ hr.rounded {
         flex: 1 1 0;
         min-height: 0;
         margin: 0.15rem 0;
-        padding: 0.25rem;
-        font-size: clamp(0.75rem, 2.2vh, 1.25rem) !important;
+        padding: 0.375rem;
+        font-size: clamp(1rem, 3vh, 1.25rem) !important;
     }
 }
