@@ -10,14 +10,14 @@
 </head>
 <body>
     <div class="container">
-        <div class="d-flex justify-content-between align-items-start">
+        <div id="appHeader" class="d-flex justify-content-between align-items-start">
             <div id="questionLevel" style="font-size: 0.75rem; color: gray;"></div>
             <h1 id="fullscreenBtn" type="button" onclick="" style="margin: 0 1rem;">Roll Recall</h1>
             <div id="timesAsked" style="font-size: 0.75rem; color: gray;"></div>
         </div>
 
         <!-- Performance Evaluation -->
-        <span style="display: flex; width: 100%; color: blue; font-size: 0.5rem">
+        <span id="performanceLabels" style="display: flex; width: 100%; color: blue; font-size: 0.5rem">
             <span style="text-align: left; flex: 1;">Performance Rating</span>
             <span style="text-align: center; flex: 1;">Ego-Bruising Scale</span>
             <span style="text-align: right; flex: 1;">Error Rate</span>
@@ -25,32 +25,34 @@
             
         <p id="performanceMessage" type="button" class="centered" style="margin-bottom: 0; font-size: 1.25rem;" onclick="toggleStatistics()">Unrated</p>
 
-        <!-- Board -->
-        <div id="boardChart">
-            <canvas id="boardChartCanvas" style="background-color: black; display: block; width: 100%;" onclick="showNextBlunder()"></canvas>
-        </div>
-
-        <!-- Move Options -->
-        <div class="d-flex flex-column">
-            <button id="moveOption1" type="button" class="btn btn-outline-primary" style="font-size: 1.25rem;" onclick="selectMoveOption(this); checkSelectedMoveOption()">Move Option 1</button>
-            <button id="moveOption2" type="button" class="btn btn-outline-primary" style="font-size: 1.25rem;" onclick="selectMoveOption(this); checkSelectedMoveOption()">Move Option 2</button>
-            <button id="moveOption3" type="button" class="btn btn-outline-primary" style="font-size: 1.25rem;" onclick="selectMoveOption(this); checkSelectedMoveOption()">Move Option 3</button>
-            <button id="moveOption4" type="button" class="btn btn-outline-primary" style="font-size: 1.25rem;" onclick="selectMoveOption(this); checkSelectedMoveOption()">Move Option 4</button>
-            <button id="moveOption5" type="button" class="btn btn-outline-primary" style="font-size: 1.25rem;" onclick="selectMoveOption(this); checkSelectedMoveOption()">Move Option 5</button>
-        </div>
-
-        <!-- Blunder Info -->
-        <div class="input-group" style="padding: 0px; margin: 0px;">
-            <button id="deleteBlunder" type="button" class="btn btn-outline-primary" onclick="deleteCurrentBlunder()">🗑️</button>
-            <span title="Blunder Info" class="form-control centered" style="color: gray; background-color: black; border: 0cap; padding:0px; margin: 0px;">
-                <span id="moveDisplay" style="padding-bottom: 10px;" onclick="showNextBlunder()"><p></p></span>
-                <span style="display: flex; width: 100%; color: blue; font-size: 0.5rem">
-                    <span style="text-align: center; flex: 0.33;">Equity</span>
-                    <span style="text-align: center; flex: 0.3;">Move</span>
-                    <span style="text-align: center; flex: 0.33;">Chances</span>
+        <div id="landscapePlayArea">
+            <!-- Blunder Info -->
+            <div id="blunderInfo" class="input-group" style="padding: 0px; margin: 0px;">
+                <button id="deleteBlunder" type="button" class="btn btn-outline-primary" onclick="deleteCurrentBlunder()">🗑️</button>
+                <span title="Blunder Info" class="form-control centered" style="color: gray; background-color: black; border: 0cap; padding:0px; margin: 0px;">
+                    <span id="moveDisplay" style="padding-bottom: 10px;" onclick="showNextBlunder()"><p></p></span>
+                    <span style="display: flex; width: 100%; color: blue; font-size: 0.5rem">
+                        <span style="text-align: center; flex: 0.33;">Equity</span>
+                        <span style="text-align: center; flex: 0.3;">Move</span>
+                        <span style="text-align: center; flex: 0.33;">Chances</span>
+                    </span>
                 </span>
-            </span>
-            <button id="submit" type="button" class="btn btn-outline-primary" onclick="revealBestMoveOption()">♻️</button>
+                <button id="submit" type="button" class="btn btn-outline-primary" onclick="revealBestMoveOption()">♻️</button>
+            </div>
+
+            <!-- Board -->
+            <div id="boardChart">
+                <canvas id="boardChartCanvas" style="background-color: black; display: block; width: 100%;" onclick="showNextBlunder()"></canvas>
+            </div>
+
+            <!-- Move Options -->
+            <div id="moveOptions" class="d-flex flex-column">
+                <button id="moveOption1" type="button" class="btn btn-outline-primary" style="font-size: 1.25rem;" onclick="selectMoveOption(this); checkSelectedMoveOption()">Move Option 1</button>
+                <button id="moveOption2" type="button" class="btn btn-outline-primary" style="font-size: 1.25rem;" onclick="selectMoveOption(this); checkSelectedMoveOption()">Move Option 2</button>
+                <button id="moveOption3" type="button" class="btn btn-outline-primary" style="font-size: 1.25rem;" onclick="selectMoveOption(this); checkSelectedMoveOption()">Move Option 3</button>
+                <button id="moveOption4" type="button" class="btn btn-outline-primary" style="font-size: 1.25rem;" onclick="selectMoveOption(this); checkSelectedMoveOption()">Move Option 4</button>
+                <button id="moveOption5" type="button" class="btn btn-outline-primary" style="font-size: 1.25rem;" onclick="selectMoveOption(this); checkSelectedMoveOption()">Move Option 5</button>
+            </div>
         </div>
 
 

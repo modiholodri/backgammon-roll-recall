@@ -1013,10 +1013,16 @@ function wholeNumbersOnly(value) {
 
 function setCanvasHeight() {
     const canvas = document.getElementById('boardChartCanvas');
-    const width = canvas?.parentElement?.clientWidth;
-    if (!canvas || !width) return;
+    if (!canvas) return;
 
-    const height = width * 0.85;
+    const parent = canvas.parentElement;
+    const width = parent?.clientWidth;
+    if (!width) return;
+
+    const isMobileLandscape = window.matchMedia('(orientation: landscape) and (max-height: 600px)').matches;
+    const height = isMobileLandscape
+        ? (parent.clientHeight || window.innerHeight)
+        : width * 0.85;
     canvas.style.height = `${height}px`;
 
     checkerSize = Math.min(height / 12 * 0.8, width / 15 * 0.8) / 1.8;
