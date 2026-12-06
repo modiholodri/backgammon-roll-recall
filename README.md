@@ -26,36 +26,36 @@ Headings including a 💻 should be performed on a computer and headings includi
 
 ##### 💻 Play a Match in GNU
 
-Click on New and select the options according to your match preferences. 
+Click on New in GNU Backgammon and select the options according to your match preferences. 
 For tips and tricks how to play against GNU read the GNU User Manual.
 
 
 ##### 💻 Analyze the Match with GNU
 
-In the menu go to Analyze - Analyze Match or Session. 
+In GUN Backgammon in the menu go to Analyze - Analyze Match or Session. 
 It'll take a minute or two until GNU did it's calculations.
 
 
 ##### 💻 Export the Match from GNU
 
-After the match has been analyzed click on **Save**. 
+After the match has been analyzed click on **Save** in GNU Backgammon. 
 You can leave the default name as it is but select HTML as file format.
 
 
 ##### 💻 Extract Blunders in BG Roll Recall
 
-Click the **Extract** button and select all the analysis files from which you want to extract the blunders. 
+In the Blunder Store in BG Roll Recall, click the **Extract** button and select all the analysis files from which you want to extract the blunders. 
 Multiple files can be selected at once. BG Roll Recall extracts the blunders only once.
 
 ##### 💻 Export Blunders from BG Roll Recall
 
-Click the **Export** button and save the blunder file, so that it can be imported in the mobile phone.
+In the Blunder Store in BG Roll Recall, click the **Export** button and save the blunder file, so that it can be imported in the mobile phone.
 Send the blunders to your mobile phone via Telegram or a similar app.
 
 ##### 📱 Import Blunders in BG Roll Recall
 
-Save the blunders from Telegram to your phone.
-Click the **Import** button and select the saved file. 
+In Telegram, save the blunders from you Telegram message to your phone.
+In the Blunder Store in BG Roll Recall, click the **Import** button and select the saved file. 
 
 ##### 📱 Digest Blunders in BG Roll Recall
 
