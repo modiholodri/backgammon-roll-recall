@@ -881,7 +881,39 @@ function addTopPointToBoard(pointData, point)
     pointData.push({ x: NaN, y: NaN });
 }
 
+const pointFillAnnotations = {
+    id: 'pointFills',
+    beforeDatasetsDraw(chart) {
+        const { ctx } = chart;
+        ctx.save();
+
+        [
+            { data: pointsA, color: pointsAForeColor },
+            { data: pointsB, color: pointsBForeColor },
+        ].forEach(({ data, color }) => {
+            ctx.fillStyle = color;
+            for (let i = 0; i + 2 < data.length; i += 4) {
+                const first = data[i];
+                const second = data[i + 1];
+                const third = data[i + 2];
+                if (!first || !second || !third) continue;
+
+                ctx.beginPath();
+                ctx.moveTo(chart.scales.x.getPixelForValue(first.x), chart.scales.y.getPixelForValue(first.y));
+                ctx.lineTo(chart.scales.x.getPixelForValue(second.x), chart.scales.y.getPixelForValue(second.y));
+                ctx.lineTo(chart.scales.x.getPixelForValue(third.x), chart.scales.y.getPixelForValue(third.y));
+                ctx.closePath();
+                ctx.fill();
+            }
+        });
+
+        ctx.restore();
+    },
+};
+
 function generatePointNumbers() {
+    pointsA.length = 0;
+    pointsB.length = 0;
     for (let point = 1; point < 25; point++)
     {
         let pointData = (point % 2 === 0) ? pointsB : pointsA;
@@ -1025,7 +1057,7 @@ function createHeatMapBoard() {
 
     heatMapChart = new Chart(ctx, {
         type: 'scatter',
-        plugins: [pointNumberAnnotations, heatMapAnnotations],
+        plugins: [pointFillAnnotations, pointNumberAnnotations, heatMapAnnotations],
         data: {
             datasets: [
                 {
@@ -1042,6 +1074,7 @@ function createHeatMapBoard() {
                     borderColor: pointsAForeColor,
                     backgroundColor: pointsAForeColor,
                     borderWidth: 3,
+                    fill: false,
                     showLine: true,
                     pointRadius: 0,
                 },
@@ -1113,7 +1146,7 @@ function createBoard() {
     // Create the chart if it doesn't exist
     boardChart = new Chart(ctx, {
         type: 'scatter',
-        plugins: [pointNumberAnnotations, diceNumberAnnotations, awayAnnotations, moveArrowAnnotations, selectedMoveValueAnnotations],
+        plugins: [pointFillAnnotations, pointNumberAnnotations, diceNumberAnnotations, awayAnnotations, moveArrowAnnotations, selectedMoveValueAnnotations],
         data: {
             datasets: [
                 {
@@ -1164,6 +1197,7 @@ function createBoard() {
                     borderColor: pointsAForeColor,
                     backgroundColor: pointsAForeColor,
                     borderWidth: 3,
+                    fill: false,
                     showLine: true,
                     pointRadius: 0,
                 },
