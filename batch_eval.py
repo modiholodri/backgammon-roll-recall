@@ -288,6 +288,10 @@ def format_progress(completed, total, elapsed_seconds, now=None):
     )
 
 
+def write_results(output_path, results):
+    output_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Evaluate PositionID:MatchID entries with GNU Backgammon's CLI."
@@ -345,7 +349,16 @@ def main(argv=None):
             flush=True,
         )
 
-    output_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+        if completed % 10 == 0:
+            write_results(output_path, results)
+            print(
+                f"Saved {len(results)} positions to {output_path} "
+                f"after {completed} evaluations.",
+                flush=True,
+            )
+
+    if total_positions == 0 or total_positions % 10 != 0:
+        write_results(output_path, results)
     print(f"Done. Wrote {len(results)} positions to {output_path}.")
 
 

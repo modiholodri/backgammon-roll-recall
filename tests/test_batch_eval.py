@@ -265,6 +265,43 @@ class ProgressTests(unittest.TestCase):
         self.assertIn("Wrote 1 positions", output)
         self.assertEqual(saved, [result])
 
+    def test_main_saves_and_logs_every_ten_evaluations(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            input_path = Path(temp_dir) / "positions.txt"
+            output_path = Path(temp_dir) / "results.json"
+            input_path.write_text(
+                "".join(f"position{index}:match{index}\n" for index in range(1, 21)),
+                encoding="utf-8",
+            )
+            result = {
+                "positionID": "position",
+                "matchID": "match",
+                "level": 0,
+                "timesAsked": 0,
+                "totalLostEquity": 0,
+                "moves": [],
+            }
+            with patch(
+                "batch_eval.evaluate_position",
+                return_value=result,
+            ), patch(
+                "batch_eval.write_results",
+                wraps=batch_eval.write_results,
+            ) as write_results, patch(
+                "sys.stdout",
+                new_callable=io.StringIO,
+            ) as stdout:
+                batch_eval.main([str(input_path), str(output_path)])
+
+            saved = json.loads(output_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(write_results.call_count, 2)
+        self.assertIn("Saved 10 positions", stdout.getvalue())
+        self.assertIn("after 10 evaluations", stdout.getvalue())
+        self.assertIn("Saved 20 positions", stdout.getvalue())
+        self.assertIn("after 20 evaluations", stdout.getvalue())
+        self.assertEqual(len(saved), 20)
+
 
 if __name__ == "__main__":
     unittest.main()
