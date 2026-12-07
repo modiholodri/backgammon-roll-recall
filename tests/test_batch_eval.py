@@ -28,6 +28,13 @@ class ParsePositionEntriesTests(unittest.TestCase):
                 ["position\nexit:match"]
             )
 
+    def test_allows_whitespace_around_ids(self):
+        entries = batch_eval.parse_position_entries(
+            [" 4HPwATDgc/ABMA : cAmrAAAAAAAE "]
+        )
+
+        self.assertEqual(entries, [("4HPwATDgc/ABMA", "cAmrAAAAAAAE")])
+
 
 class BuildCommandsTests(unittest.TestCase):
     def test_configures_requested_ply_before_loading_position(self):
@@ -77,7 +84,7 @@ class ParseHintOutputTests(unittest.TestCase):
 
 
 class EvaluatePositionTests(unittest.TestCase):
-    def test_invokes_text_cli_and_returns_parsed_output(self):
+    def test_invokes_text_cli_and_returns_sample_blunder_format(self):
         output = """\
 GNU Backgammon Position ID: 4HPwATDgc/ABMA
 Match ID: cAmrAAAAAAAE
@@ -95,8 +102,24 @@ Match ID: cAmrAAAAAAAE
         command = run.call_args.args[0]
         self.assertEqual(command[:5], ["gnubg", "-t", "-q", "-l", "en"])
         self.assertEqual(command[5], "-c")
-        self.assertEqual(result["evaluated_at_ply"], 4)
-        self.assertEqual(result["hint"][0]["move"], "8/5 6/5")
+        self.assertEqual(set(result), {
+            "positionID",
+            "matchID",
+            "level",
+            "timesAsked",
+            "totalLostEquity",
+            "moves",
+        })
+        self.assertEqual(result["positionID"], "4HPwATDgc/ABMA")
+        self.assertEqual(result["matchID"], "cAmrAAAAAAAE")
+        self.assertEqual(result["moves"][0]["notation"], "8/5 6/5")
+        self.assertEqual(
+            result["moves"][0]["chances"],
+            "52.6 14.8 0.8 - 47.4 12.9 0.7",
+        )
+        self.assertEqual(result["moves"][0]["equity"], "0.084")
+        self.assertEqual(result["moves"][0]["lostEquity"], "(0.000)")
+        self.assertEqual(result["moves"][0]["lostEquityValue"], 0.0)
 
     def test_reports_when_position_was_not_loaded(self):
         with patch(

@@ -37,7 +37,7 @@ def parse_position_entries(lines):
                 f"Line {line_number}: expected PositionID:MatchID, got {entry!r}"
             )
 
-        position_id, match_id = parts
+        position_id, match_id = (part.strip() for part in parts)
         if not POSITION_ID_PATTERN.fullmatch(position_id):
             raise ValueError(f"Line {line_number}: invalid PositionID {position_id!r}")
         if not POSITION_ID_PATTERN.fullmatch(match_id):
@@ -180,13 +180,68 @@ def evaluate_position(gnubg, position_id, match_id, ply=4, timeout=300):
             f"Command output:\n{output}"
         )
 
+    hint = parse_hint_output(output)
+    return format_blunder(position_id, match_id, hint)
+
+
+def format_sample_decimal(value):
+    if value is None:
+        return "0.000"
+
+    value = float(value)
+    if abs(value) < 0.0005:
+        value = 0.0
+    return f"{value:.3f}"
+
+
+def format_chances(chances):
+    if not chances:
+        return ""
+
+    values = [
+        chances["win"],
+        chances["win_gammon"],
+        chances["win_backgammon"],
+        chances["lose"],
+        chances["lose_gammon"],
+        chances["lose_backgammon"],
+    ]
+    return " ".join(f"{float(value):.1f}" for value in values[:3]) + " - " + " ".join(
+        f"{float(value):.1f}" for value in values[3:]
+    )
+
+
+def format_blunder(position_id, match_id, hint):
+    moves = []
+
+    for move in hint:
+        diff = move.get("diff")
+        lost_equity_value = abs(float(diff)) if diff is not None else 0.0
+        if abs(lost_equity_value) < 0.0005:
+            lost_equity_value = 0.0
+
+        lost_equity = (
+            "(0.000)"
+            if lost_equity_value == 0.0
+            else f"(-{lost_equity_value:.3f})"
+        )
+        moves.append(
+            {
+                "notation": move["move"],
+                "chances": format_chances(move.get("chances_percent")),
+                "equity": format_sample_decimal(move.get("equity")),
+                "lostEquity": lost_equity,
+                "lostEquityValue": round(lost_equity_value, 3),
+            }
+        )
+
     return {
-        "id": f"{position_id}:{match_id}",
-        "position_id": position_id,
-        "match_id": match_id,
-        "evaluated_at_ply": ply,
-        "hint": parse_hint_output(output),
-        "raw_output": output.strip(),
+        "positionID": position_id,
+        "matchID": match_id,
+        "level": 0,
+        "timesAsked": 0,
+        "totalLostEquity": 0,
+        "moves": moves,
     }
 
 
