@@ -46,10 +46,15 @@ class Blunder {
 
     showStatistics() {
         const blunderPerformance = document.getElementById('performanceMessage');
+        const landscapeEgoBruisingScale = document.getElementById('landscapeEgoBruisingScale');
 
         let performanceHTML =   `<span style="display: flex; width: 100%; color: gray;">
                                     <span style="text-align: center; flex: 1;">Unrated</span>
                                 </span>`;
+        if (landscapeEgoBruisingScale) {
+            landscapeEgoBruisingScale.textContent = 'Unrated';
+            landscapeEgoBruisingScale.style.color = 'gray';
+        }
 
         if ( this.timesAsked > 0 ) {
             const averageLostEquityValue = this.totalLostEquity/this.timesAsked;
@@ -57,6 +62,10 @@ class Blunder {
             const performanceRating = averageLostEquityValue * 500.0;
             const performance = getPerformance(averageLostEquityValue);
             const performanceColor = getPerformanceColor(errorRate);
+            if (landscapeEgoBruisingScale) {
+                landscapeEgoBruisingScale.textContent = performance;
+                landscapeEgoBruisingScale.style.color = performanceColor;
+            }
 
             let performanceRatingHTML = "";
             let errorRateHTML = "";
@@ -178,6 +187,7 @@ function setStatisticDetails(showDetails) {
 // Export for use elsewhere
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = Blunder;
+    module.exports.getPerformance = getPerformance;
 }
 
 function moveToTableRow(singleMove) {
