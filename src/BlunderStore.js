@@ -186,37 +186,54 @@ class BlunderStore extends Dexie {
     }
 
     async downloadSampleBlunders() {
-        const response = await fetch(
-            `https://api.github.com/repos/${repoOwner}/${repoName}/contents/SampleBlunders.json`
-        );
-        if (!response.ok) {
-            throw new Error(`Failed to download sample blunders: ${response.status}`);
+        try {
+            const response = await fetch(
+                `https://api.github.com/repos/${repoOwner}/${repoName}/contents/SampleBlunders.json`
+            );
+            if (!response.ok) {
+                throw new Error(`Failed to download sample blunders: ${response.status}`);
+            }
+
+            const file = await response.json();
+            if (typeof file.content !== 'string') {
+                throw new Error('Invalid sample blunders response: missing file content');
+            }
+
+            const data = JSON.parse(window.atob(file.content));
+            if (!Array.isArray(data)) {
+                throw new Error('Invalid sample blunders format: expected an array');
+            }
+
+            const sampleBlunders = data.filter((item) => {
+                return item && typeof item === 'object' && item.positionID != null && item.matchID != null;
+            });
+            if (sampleBlunders.length === 0) {
+                throw new Error('The sample blunders file contains no valid blunders');
+            }
+
+            const importBlunders = await this.mergeImportedBlunders(sampleBlunders);
+
+            await this.putBlunders(importBlunders);
+
+            await this.updateLevelStats();
+            fetchBlundersFromStore();
+            await this.showDownloadMessage(`Downloaded and updated ${importBlunders.length} sample blunders.`);
+            return importBlunders.length;
+        } catch (error) {
+            const message = error && typeof error.message === 'string'
+                ? error.message
+                : 'Failed to download and update sample blunders.';
+            await this.showDownloadMessage(message);
+            throw error;
         }
+    }
 
-        const file = await response.json();
-        if (typeof file.content !== 'string') {
-            throw new Error('Invalid sample blunders response: missing file content');
+    async showDownloadMessage(message) {
+        if (typeof window !== 'undefined' && typeof window.showMessage === 'function') {
+            await window.showMessage(message);
+        } else if (typeof alert === 'function') {
+            alert(message);
         }
-
-        const data = JSON.parse(window.atob(file.content));
-        if (!Array.isArray(data)) {
-            throw new Error('Invalid sample blunders format: expected an array');
-        }
-
-        const sampleBlunders = data.filter((item) => {
-            return item && typeof item === 'object' && item.positionID != null && item.matchID != null;
-        });
-        if (sampleBlunders.length === 0) {
-            throw new Error('The sample blunders file contains no valid blunders');
-        }
-
-        const importBlunders = await this.mergeImportedBlunders(sampleBlunders);
-
-        await this.putBlunders(importBlunders);
-
-        await this.updateLevelStats();
-        fetchBlundersFromStore();
-        return importBlunders.length;
     }
 
     async importSampleBlundersIfEmpty() {

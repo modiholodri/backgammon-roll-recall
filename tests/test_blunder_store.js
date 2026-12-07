@@ -20,6 +20,9 @@ class Dexie {
         }
         return this.tables.get(name);
     }
+    async transaction(_mode, _table, callback) {
+        await callback();
+    }
 }
 
 class MemoryTable {
@@ -44,6 +47,18 @@ class MemoryTable {
     }
     async toArray() {
         return [...this.records];
+    }
+    async bulkPut(records) {
+        for (const record of records) {
+            const existingIndex = this.records.findIndex((item) =>
+                item.positionID === record.positionID && item.matchID === record.matchID
+            );
+            if (existingIndex >= 0) {
+                this.records[existingIndex] = record;
+            } else {
+                this.records.push(record);
+            }
+        }
     }
 }
 
@@ -98,4 +113,61 @@ test('stores cube and checker blunders separately in the existing IndexedDB stor
     assert.equal(store.blunders.records[1].level, 1);
     assert.equal(await store.deleteBlunder([positionID, storedBlunders[1].storageMatchID]), true);
     assert.equal((await store.getAllBlunders()).length, 1);
+});
+
+test('shows the number of sample blunders downloaded and updated', async () => {
+    const previousGlobals = {
+        alert: global.alert,
+        document: global.document,
+        fetch: global.fetch,
+        fetchBlundersFromStore: global.fetchBlundersFromStore,
+        repoName: global.repoName,
+        repoOwner: global.repoOwner,
+        window: global.window
+    };
+
+    let message;
+    let refreshCount = 0;
+    global.alert = (alertMessage) => { message = alertMessage; };
+    global.document = {
+        getElementById(id) {
+            if (id === 'resetBlunderPerformance') {
+                return { checked: false };
+            }
+            return null;
+        }
+    };
+    global.window = {
+        atob,
+        showMessage: async (dialogMessage) => { message = dialogMessage; }
+    };
+    global.repoOwner = 'modiholodri';
+    global.repoName = 'backgammon-roll-recall';
+    global.fetchBlundersFromStore = () => { refreshCount += 1; };
+    global.fetch = async () => ({
+        ok: true,
+        json: async () => ({
+            content: Buffer.from(JSON.stringify([
+                { positionID: 'position-1', matchID: 'match-1', moves: [] },
+                { positionID: 'position-2', matchID: 'match-2', moves: [] }
+            ])).toString('base64')
+        })
+    });
+
+    try {
+        const store = new BlunderStore();
+        const count = await store.downloadSampleBlunders();
+
+        assert.equal(count, 2);
+        assert.equal(refreshCount, 1);
+        assert.equal(message, 'Downloaded and updated 2 sample blunders.');
+    } finally {
+        for (const [name, value] of Object.entries(previousGlobals)) {
+            if (value === undefined) {
+                delete global[name];
+            } else {
+                global[name] = value;
+            }
+        }
+    }
 });
