@@ -203,12 +203,12 @@ def evaluate_position(gnubg, position_id, match_id, ply=4, timeout=300):
 
 def format_sample_decimal(value):
     if value is None:
-        return "0.000"
+        return "+0.000"
 
     value = float(value)
     if abs(value) < 0.0005:
         value = 0.0
-    return f"{value:.3f}"
+    return f"{value:+.3f}"
 
 
 def format_chances(chances):

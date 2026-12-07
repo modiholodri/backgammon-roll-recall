@@ -99,6 +99,12 @@ class ParseHintOutputTests(unittest.TestCase):
 
 
 class EvaluatePositionTests(unittest.TestCase):
+    def test_formats_equity_with_explicit_sign(self):
+        self.assertEqual(batch_eval.format_sample_decimal(0.084), "+0.084")
+        self.assertEqual(batch_eval.format_sample_decimal(-0.004), "-0.004")
+        self.assertEqual(batch_eval.format_sample_decimal(0.0), "+0.000")
+        self.assertEqual(batch_eval.format_sample_decimal(None), "+0.000")
+
     def test_format_blunder_limits_moves_to_five(self):
         hint = [
             {
@@ -149,7 +155,7 @@ Match ID: cAmrAAAAAAAE
             result["moves"][0]["chances"],
             "52.6 14.8 0.8 - 47.4 12.9 0.7",
         )
-        self.assertEqual(result["moves"][0]["equity"], "0.084")
+        self.assertEqual(result["moves"][0]["equity"], "+0.084")
         self.assertEqual(result["moves"][0]["lostEquity"], "(0.000)")
         self.assertEqual(result["moves"][0]["lostEquityValue"], 0.0)
 
