@@ -186,7 +186,35 @@ function setupFullscreenPrompt() {
         }
     });
 
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        const landscapeQuery = window.matchMedia('(orientation: landscape)');
+        let wasLandscape = landscapeQuery.matches;
+
+        const onOrientationChange = (event) => {
+            const isLandscape = event.matches;
+            if (shouldPromptForFullscreen(wasLandscape, isLandscape, Boolean(document.fullscreenElement))) {
+                if (!dialog.open) {
+                    errorMessage.textContent = '';
+                    dialog.showModal();
+                }
+            } else if (!isLandscape && dialog.open) {
+                dialog.close();
+            }
+            wasLandscape = isLandscape;
+        };
+
+        if (typeof landscapeQuery.addEventListener === 'function') {
+            landscapeQuery.addEventListener('change', onOrientationChange);
+        } else if (typeof landscapeQuery.addListener === 'function') {
+            landscapeQuery.addListener(onOrientationChange);
+        }
+    }
+
     dialog.showModal();
+}
+
+function shouldPromptForFullscreen(wasLandscape, isLandscape, isFullscreen) {
+    return !wasLandscape && isLandscape && !isFullscreen;
 }
 
 
@@ -330,6 +358,13 @@ function restTipOfTheDay() {
     const tipContent = document.getElementById('tipContent');
     if (tipContent) tipContent.innerHTML = ``;
 }   
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        setupFullscreenPrompt,
+        shouldPromptForFullscreen
+    };
+}
 
 function scrollToElement(element) {
     const targetElement = document.getElementById(element);
