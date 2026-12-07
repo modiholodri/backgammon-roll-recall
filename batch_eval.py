@@ -9,6 +9,7 @@ from pathlib import Path
 DEFAULT_INPUT = "positions.txt"
 DEFAULT_OUTPUT = "results.json"
 DEFAULT_GNUBG = "gnubg"
+MAX_MOVES = 5
 
 POSITION_ID_PATTERN = re.compile(r"^[A-Za-z0-9+/]+={0,2}$")
 HINT_EQUITY_PATTERN = re.compile(
@@ -55,7 +56,7 @@ def build_commands(position_id, match_id, ply):
         f"set evaluation cubedecision evaluation plies {ply}",
     ]
     commands.extend(
-        f"set evaluation movefilter {filter_ply} 0 0 8 0.160"
+        f"set evaluation movefilter {filter_ply} 0 0 {MAX_MOVES} 0.160"
         for filter_ply in range(1, ply + 1)
     )
     commands.extend(
@@ -100,7 +101,8 @@ def parse_hint_output(raw_output):
                 ),
                 "chances_percent": None,
             }
-            moves.append(current_move)
+            if len(moves) < MAX_MOVES:
+                moves.append(current_move)
             continue
 
         chances_match = CHANCES_PATTERN.match(line)
@@ -124,16 +126,17 @@ def parse_hint_output(raw_output):
                 term in decision.lower()
                 for term in ("double", "take", "pass", "no double")
             ):
-                moves.append(
-                    {
-                        "rank": int(cube_match.group(1)),
-                        "depth": None,
-                        "move": decision,
-                        "equity": None,
-                        "diff": None,
-                        "chances_percent": None,
-                    }
-                )
+                if len(moves) < MAX_MOVES:
+                    moves.append(
+                        {
+                            "rank": int(cube_match.group(1)),
+                            "depth": None,
+                            "move": decision,
+                            "equity": None,
+                            "diff": None,
+                            "chances_percent": None,
+                        }
+                    )
 
     return moves
 
@@ -214,7 +217,7 @@ def format_chances(chances):
 def format_blunder(position_id, match_id, hint):
     moves = []
 
-    for move in hint:
+    for move in hint[:MAX_MOVES]:
         diff = move.get("diff")
         lost_equity_value = abs(float(diff)) if diff is not None else 0.0
         if abs(lost_equity_value) < 0.0005:

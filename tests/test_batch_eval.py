@@ -42,7 +42,7 @@ class BuildCommandsTests(unittest.TestCase):
 
         self.assertIn("set evaluation chequerplay evaluation plies 4", commands)
         self.assertIn("set evaluation cubedecision evaluation plies 4", commands)
-        self.assertIn("set evaluation movefilter 4 0 0 8 0.160", commands)
+        self.assertIn("set evaluation movefilter 4 0 0 5 0.160", commands)
         self.assertLess(commands.index("new game"), commands.index("set board position"))
         self.assertEqual(commands[-2:], ["hint", "exit"])
 
@@ -82,8 +82,36 @@ class ParseHintOutputTests(unittest.TestCase):
             ],
         )
 
+    def test_limits_hint_output_to_five_moves(self):
+        raw = "\n".join(
+            f"    {rank}. Cubeful 4-ply 8/{rank} 7/{rank} Eq.: +0.{rank:03d}"
+            for rank in range(1, 7)
+        )
+
+        parsed = batch_eval.parse_hint_output(raw)
+
+        self.assertEqual(len(parsed), 5)
+        self.assertEqual([move["rank"] for move in parsed], [1, 2, 3, 4, 5])
+
 
 class EvaluatePositionTests(unittest.TestCase):
+    def test_format_blunder_limits_moves_to_five(self):
+        hint = [
+            {
+                "rank": rank,
+                "depth": 4,
+                "move": f"8/{rank}",
+                "equity": 0.1,
+                "diff": 0.0,
+                "chances_percent": None,
+            }
+            for rank in range(1, 7)
+        ]
+
+        blunder = batch_eval.format_blunder("position", "match", hint)
+
+        self.assertEqual(len(blunder["moves"]), 5)
+
     def test_invokes_text_cli_and_returns_sample_blunder_format(self):
         output = """\
 GNU Backgammon Position ID: 4HPwATDgc/ABMA
