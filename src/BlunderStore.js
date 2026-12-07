@@ -29,6 +29,37 @@ function getEgoBruisingScale(normalizedRate) {
     return 'Awful';
 }
 
+function formatPositionEntries(blunders) {
+    if (!Array.isArray(blunders)) {
+        return '';
+    }
+
+    const seen = new Set();
+    const entries = [];
+
+    for (const blunder of blunders) {
+        if (!blunder || blunder.positionID == null || blunder.matchID == null) {
+            continue;
+        }
+
+        const positionID = String(blunder.positionID).trim();
+        const matchID = String(blunder.matchID).trim();
+        if (!positionID || !matchID) {
+            continue;
+        }
+
+        const key = `${positionID}:${matchID}`;
+        if (seen.has(key)) {
+            continue;
+        }
+
+        seen.add(key);
+        entries.push(key);
+    }
+
+    return entries.length ? `${entries.join('\n')}\n` : '';
+}
+
 class BlunderStore extends Dexie {
     constructor() {
         super(DB_NAME);
@@ -342,6 +373,54 @@ class BlunderStore extends Dexie {
         }
     }
 
+    async exportPositions() {
+        try {
+            const blunders = await this.blunders.toArray();
+            const positionData = formatPositionEntries(blunders);
+            const fileName = 'positions.txt';
+
+            if (window.showSaveFilePicker) {
+                try {
+                    const handle = await window.showSaveFilePicker({
+                        suggestedName: fileName,
+                        types: [{
+                            description: 'Text Files',
+                            accept: { 'text/plain': ['.txt'] }
+                        }]
+                    });
+
+                    const writable = await handle.createWritable();
+                    await writable.write(new Blob([positionData], { type: 'text/plain' }));
+                    await writable.close();
+                    return true;
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        return false;
+                    }
+                    console.warn('showSaveFilePicker failed, falling back to download link', error);
+                }
+            }
+
+            const blob = new Blob([positionData], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.download = fileName;
+            anchor.rel = 'noopener';
+            document.body.appendChild(anchor);
+            anchor.click();
+            document.body.removeChild(anchor);
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            return true;
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                console.error('Position export failed', error);
+            }
+            return false;
+        }
+    }
+
     async importJSON() {
         try {
             let file;
@@ -416,23 +495,29 @@ class BlunderStore extends Dexie {
 
 
 
-const blunderStore = new BlunderStore();
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { BlunderStore, formatPositionEntries };
+}
 
-blunderStore.init().then(async (initialized) => {
-    if (!initialized) {
+if (typeof window !== 'undefined') {
+    const blunderStore = window.blunderStore = new BlunderStore();
+
+    blunderStore.init().then(async (initialized) => {
+        if (!initialized) {
+            fetchBlundersFromStore();
+            return;
+        }
+
+        console.log('BlunderStore initialized successfully');
+        try {
+            await blunderStore.importSampleBlundersIfEmpty();
+        } catch (error) {
+            console.error('Failed to import sample blunders', error);
+        }
+
         fetchBlundersFromStore();
-        return;
-    }
-
-    console.log('BlunderStore initialized successfully');
-    try {
-        await blunderStore.importSampleBlundersIfEmpty();
-    } catch (error) {
-        console.error('Failed to import sample blunders', error);
-    }
-
-    fetchBlundersFromStore();
-}).catch((error) => {
-    console.error('Failed to initialize BlunderStore', error);
-    fetchBlundersFromStore();
-});
+    }).catch((error) => {
+        console.error('Failed to initialize BlunderStore', error);
+        fetchBlundersFromStore();
+    });
+}
