@@ -172,6 +172,8 @@ line, then run:
 ```bash
 python3 batch_eval.py
 ```
+The script reports the total position count first, then prints position count,
+percentage, estimated time remaining, and expected finish time after each evaluation.
 
 On Windows, use `python batch_eval.py`. The default output is `results.json`.
 Specify `--gnubg /path/to/gnubg` if the executable is not named `gnubg` on your
