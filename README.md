@@ -180,7 +180,7 @@ checker-play and cube-decision evaluations by default, relaxes move filters, and
 stores ranked moves in the same `Blunder` and `Move` JSON structure used by
 `SampleBlunders.json`, including position and match IDs, equity, lost equity,
 and win/gammon/backgammon chances. Use `--ply 2` to choose another evaluation
-depth.
+depth. Move evaluations are limited to the five best moves.
 
 ###### GNU Player Settings
 
