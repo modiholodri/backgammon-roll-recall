@@ -151,11 +151,54 @@ const requestUserConfirmation = async (message) => {
     });
 };
 
+const showMessage = async (message) => {
+    if (typeof document === 'undefined') {
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert(message);
+        }
+        return;
+    }
+
+    const dialog = document.getElementById('messagePrompt');
+    const dialogMessage = document.getElementById('messagePromptText');
+    const okButton = document.getElementById('messagePromptOk');
+
+    if (!dialog || !dialogMessage || !okButton || typeof dialog.showModal !== 'function') {
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert(message);
+        }
+        return;
+    }
+
+    await new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+            if (settled) {
+                return;
+            }
+            settled = true;
+            okButton.onclick = null;
+            dialog.removeEventListener('close', onClose);
+            if (dialog.open) {
+                dialog.close();
+            }
+            resolve();
+        };
+        const onClose = () => finish();
+
+        dialog.addEventListener('close', onClose, { once: true });
+        dialogMessage.textContent = message;
+        okButton.onclick = finish;
+        dialog.showModal();
+    });
+};
+
 if (typeof window !== 'undefined') {
     const hasExistingWindowHandler = typeof window.confirmAction === 'function' && window.confirmAction !== requestUserConfirmation;
     if (!hasExistingWindowHandler) {
         window.confirmAction = requestUserConfirmation;
     }
+    window.showMessage = showMessage;
 }
 
 if (typeof globalThis !== 'undefined') {
