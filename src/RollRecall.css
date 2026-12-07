@@ -196,6 +196,10 @@ hr.rounded {
     order: 2;
 }
 
+.landscape-ego-bruising-scale {
+    display: none;
+}
+
 @media (orientation: landscape) and (max-height: 600px) {
     html,
     body {
@@ -252,6 +256,17 @@ hr.rounded {
         margin: 0 !important;
         grid-column: 1;
         order: 0;
+    }
+
+    #landscapeEgoBruisingScale {
+        display: block;
+        flex: 0 0 auto;
+        width: 100%;
+        margin: clamp(0.75rem, 3vh, 1.25rem) 0 0.15rem;
+        color: gray;
+        text-align: center;
+        font-size: clamp(1.25rem, 5vh, 1.75rem);
+        font-weight: bold;
     }
 
     #blunderInfo .form-control {
