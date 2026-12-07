@@ -1,5 +1,8 @@
 import sys
+import io
+import tempfile
 import unittest
+import datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -156,6 +159,74 @@ Match ID: cAmrAAAAAAAE
         ):
             with self.assertRaisesRegex(RuntimeError, "did not load"):
                 batch_eval.evaluate_position("gnubg", "position", "match", ply=1)
+
+
+class ProgressTests(unittest.TestCase):
+    def test_formats_duration(self):
+        self.assertEqual(batch_eval.format_duration(0), "0s")
+        self.assertEqual(batch_eval.format_duration(65), "1m 5s")
+        self.assertEqual(batch_eval.format_duration(3661), "1h 1m 1s")
+
+    def test_formats_position_percent_and_remaining_time(self):
+        message = batch_eval.format_progress(
+            2,
+            4,
+            20,
+            now=datetime.datetime(
+                2026,
+                12,
+                7,
+                8,
+                30,
+                0,
+                tzinfo=datetime.timezone(datetime.timedelta(hours=7)),
+            ),
+        )
+
+        self.assertEqual(
+            message,
+            "Position 2 of 4 (50.0%). "
+            "Time remaining: 20s. "
+            "Expected finish: 2026-12-07 08:30:20 UTC+07:00.",
+        )
+
+    def test_main_counts_positions_and_reports_after_each_evaluation(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            input_path = Path(temp_dir) / "positions.txt"
+            output_path = Path(temp_dir) / "results.json"
+            input_path.write_text(
+                "4HPwATDgc/ABMA:cAmrAAAAAAAE\n"
+                "position2:match2\n",
+                encoding="utf-8",
+            )
+
+            result = {
+                "positionID": "position",
+                "matchID": "match",
+                "level": 0,
+                "timesAsked": 0,
+                "totalLostEquity": 0,
+                "moves": [],
+            }
+            with patch(
+                "batch_eval.evaluate_position",
+                side_effect=[result, result],
+            ), patch(
+                "batch_eval.time.monotonic",
+                side_effect=[100.0, 110.0, 120.0],
+            ), patch("sys.stdout", new_callable=io.StringIO) as stdout:
+                batch_eval.main(
+                    [str(input_path), str(output_path)]
+                )
+
+        output = stdout.getvalue()
+        self.assertIn("Found 2 position(s) to evaluate.", output)
+        self.assertIn("Position 1 of 2 (50.0%).", output)
+        self.assertIn("Time remaining:", output)
+        self.assertIn("Expected finish:", output)
+        self.assertIn("Position 2 of 2 (100.0%).", output)
+        self.assertNotIn("Evaluated position", output)
+        self.assertNotIn("complete", output)
 
 
 if __name__ == "__main__":

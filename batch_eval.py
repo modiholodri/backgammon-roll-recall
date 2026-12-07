@@ -1,8 +1,10 @@
 import argparse
+import datetime
 import json
 import re
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 
@@ -248,6 +250,32 @@ def format_blunder(position_id, match_id, hint):
     }
 
 
+def format_duration(seconds):
+    seconds = max(0, int(seconds))
+    hours, remainder = divmod(seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+
+    if hours:
+        return f"{hours}h {minutes}m {seconds}s"
+    if minutes:
+        return f"{minutes}m {seconds}s"
+    return f"{seconds}s"
+
+
+def format_progress(completed, total, elapsed_seconds, now=None):
+    percent = (completed / total * 100) if total else 100.0
+    remaining_positions = max(0, total - completed)
+    average_seconds = elapsed_seconds / completed if completed else 0.0
+    estimated_remaining = average_seconds * remaining_positions
+    current_time = now or datetime.datetime.now().astimezone()
+    estimated_finish = current_time + datetime.timedelta(seconds=estimated_remaining)
+    return (
+        f"Position {completed} of {total} ({percent:.1f}%). "
+        f"Time remaining: {format_duration(estimated_remaining)}. "
+        f"Expected finish: {estimated_finish.strftime('%Y-%m-%d %H:%M:%S %Z')}."
+    )
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Evaluate PositionID:MatchID entries with GNU Backgammon's CLI."
@@ -275,16 +303,26 @@ def main(argv=None):
         input_path.read_text(encoding="utf-8").splitlines()
     )
 
-    results = [
-        evaluate_position(
-            args.gnubg,
-            position_id,
-            match_id,
-            ply=args.ply,
-            timeout=args.timeout,
+    total_positions = len(entries)
+    print(f"Found {total_positions} position(s) to evaluate.")
+
+    results = []
+    started_at = time.monotonic()
+    for completed, (position_id, match_id) in enumerate(entries, start=1):
+        results.append(
+            evaluate_position(
+                args.gnubg,
+                position_id,
+                match_id,
+                ply=args.ply,
+                timeout=args.timeout,
+            )
         )
-        for position_id, match_id in entries
-    ]
+        elapsed_seconds = time.monotonic() - started_at
+        print(
+            format_progress(completed, total_positions, elapsed_seconds),
+            flush=True,
+        )
 
     output_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print(f"Done. Wrote {len(results)} positions to {output_path}.")
