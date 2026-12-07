@@ -175,6 +175,9 @@ python3 batch_eval.py
 ```
 The script reports the total position count first, then prints position count,
 percentage, estimated time remaining, and expected finish time after each evaluation.
+The output file is saved every 10 evaluations and is also saved once more at the
+end if the total is not a multiple of 10. Each periodic save prints a progress
+message on screen with the number of saved positions and evaluations completed.
 
 On Windows, use `python batch_eval.py`. The default output is `results.json`.
 Specify `--gnubg /path/to/gnubg` if the executable is not named `gnubg` on your
