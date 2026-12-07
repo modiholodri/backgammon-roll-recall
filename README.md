@@ -59,8 +59,8 @@ In the Blunder Store in BG Roll Recall, click the **Import** button and select t
 
 ##### 📱 Digest Blunders in BG Roll Recall
 
-Extracted mistakes are converted into question/answer situations.
-A question contains up to five moves.
+Extracted checker-play mistakes and cube decisions are converted into question/answer situations.
+Checker-play questions contain up to five moves; cube decisions have four action choices.
 To answer a question just select a move from the available options by clicking on it.
 
 ### Digesting Blunders
@@ -134,7 +134,7 @@ Positions that have not yet been asked are counted as one attempt in modes weigh
 The Blunder Store is used  manage your blunders. 
 
 - **Import** reads blunders stored as JSON file.
-- **Extract** gets the blunders from a GNU Analysis file in HTML format.
+- **Extract** gets checker-play blunders and cube positions adjacent to No Double-to-Double transitions from a GNU analysis HTML file.
 - **Export** exports the blunders in the Blunder Store as JSON file.
 - **Export Positions** exports each unique PositionID/MatchID pair as `PositionID:MatchID` in a text file. The default filename is `positions.txt`.
 - **Download Sample Blunders** fetches the bundled sample blunders into the Blunder Store.

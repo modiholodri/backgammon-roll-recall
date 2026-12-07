@@ -266,7 +266,7 @@ function checkSelectedMoveOption(revealBestMove = false) {
     let selectedMove = null;
     moves.forEach((move, index) => {
         if (revealBestMove) {
-            if (move.lostEquityValue === 0.0) { 
+            if (move.isCorrect === true || (move.isCorrect === undefined && move.lostEquityValue === 0.0)) {
                 selectedMove = move;
             }
         }
@@ -292,7 +292,7 @@ function checkSelectedMoveOption(revealBestMove = false) {
             colorMoveOptions();
             lastCheckedBlunder = currentBlunder;
         }
-        if (typeof setSelectedMoveArrows === 'function') {
+        if (blunder.type !== 'cube' && typeof setSelectedMoveArrows === 'function') {
             setSelectedMoveArrows(selectedMove);
         }
     }
@@ -318,7 +318,7 @@ function performDeleteCurrentBlunder() {
         try {
             // Dexie compound keys require an array key, not an object.
             if (removed.positionID == null || removed.matchID == null) return;
-            const id = [removed.positionID, removed.matchID];
+            const id = [removed.positionID, removed.storageMatchID || removed.matchID];
             blunderStore.deleteBlunder(id);
         } catch (e) {
             console.log('blunderStore.deleteBlunder failed', e);
