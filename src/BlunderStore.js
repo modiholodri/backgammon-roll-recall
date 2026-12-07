@@ -66,7 +66,47 @@ class BlunderStore extends Dexie {
         this.version(DB_VERSION).stores({
             blunders: '[positionID+matchID], level'
         });
-            this.blunders = this.table(TABLE_NAME);
+        this.blunders = this.table(TABLE_NAME);
+    }
+
+    toStoredBlunder(blunder) {
+        const { storageMatchID, boardMatchID, ...storedBlunder } = blunder;
+        if (blunder.type !== 'cube') {
+            return storedBlunder;
+        }
+
+        return {
+            ...storedBlunder,
+            matchID: storageMatchID || `cube:${blunder.matchID}`,
+            boardMatchID: blunder.matchID,
+            type: 'cube'
+        };
+    }
+
+    async getAllStoredBlunders() {
+        return (await this.blunders.toArray()).map((blunder) => {
+            if (blunder.type === 'cube') {
+                const matchID = blunder.boardMatchID ||
+                    (blunder.matchID.startsWith('cube:')
+                        ? blunder.matchID.slice('cube:'.length)
+                        : blunder.matchID);
+                const { boardMatchID, ...cubeBlunder } = blunder;
+                return {
+                    ...cubeBlunder,
+                    matchID,
+                    storageMatchID: blunder.matchID,
+                    type: 'cube'
+                };
+            }
+            return { ...blunder, type: blunder.type || 'move' };
+        });
+    }
+
+    async putBlunders(blunders) {
+        const storedBlunders = blunders.map((blunder) => this.toStoredBlunder(blunder));
+        await this.transaction('rw', this.blunders, async () => {
+            await this.blunders.bulkPut(storedBlunders);
+        });
     }
 
     async init() {
@@ -88,45 +128,47 @@ class BlunderStore extends Dexie {
             throw new Error('Blunder must include positionID and matchID');
         }
 
-        const existing = await this.blunders
-            .where('[positionID+matchID]')
-            .equals([blunder.positionID, blunder.matchID])
-            .first();
+        const type = blunder.type || 'move';
+        const storedBlunder = this.toStoredBlunder({ ...blunder, type });
+        const existing = await this.blunders.get([storedBlunder.positionID, storedBlunder.matchID]);
 
         if (existing) {
             return existing;
         }
 
-        return this.blunders.add(blunder);
+        return this.blunders.add(storedBlunder);
     }
 
     async mergeImportedBlunders(blunders) {
-        const existingBlunders = await this.blunders.toArray();
+        const existingBlunders = await this.getAllStoredBlunders();
         const existingByKey = new Map();
 
         existingBlunders.forEach((existingBlunder) => {
             if (existingBlunder && existingBlunder.positionID != null && existingBlunder.matchID != null) {
-                existingByKey.set(`${existingBlunder.positionID}:${existingBlunder.matchID}`, existingBlunder);
+                const type = existingBlunder.type || 'move';
+                existingByKey.set(`${existingBlunder.positionID}:${existingBlunder.matchID}:${type}`, existingBlunder);
             }
         });
 
         const resetPerformance = document.getElementById('resetBlunderPerformance').checked;
 
         return blunders.map((blunder) => {
-            const key = `${blunder.positionID}:${blunder.matchID}`;
+            const type = blunder.type || 'move';
+            const key = `${blunder.positionID}:${blunder.matchID}:${type}`;
             const existingBlunder = existingByKey.get(key);
 
             if (!existingBlunder) {
                 if (resetPerformance) {
-                    return { ...blunder, level: 0, timesAsked: 0, totalLostEquity: 0 };
+                    return { ...blunder, type, level: 0, timesAsked: 0, totalLostEquity: 0 };
                 }
-                return blunder;
+                return { ...blunder, type };
             }
 
             if (resetPerformance) {
                 return {
                     ...blunder,
                     ...existingBlunder,
+                    type,
                     level: 0,
                     timesAsked: 0,
                     totalLostEquity: 0,
@@ -135,6 +177,7 @@ class BlunderStore extends Dexie {
 
             return {
                 ...blunder,
+                type,
                 level: existingBlunder.level ?? blunder.level,
                 timesAsked: existingBlunder.timesAsked ?? blunder.timesAsked,
                 totalLostEquity: existingBlunder.totalLostEquity ?? blunder.totalLostEquity,
@@ -169,14 +212,11 @@ class BlunderStore extends Dexie {
 
         const importBlunders = await this.mergeImportedBlunders(sampleBlunders);
 
-        const importedCount = await this.transaction('rw', this.blunders, async () => {
-            await this.blunders.bulkPut(importBlunders);
-            return importBlunders.length;
-        });
+        await this.putBlunders(importBlunders);
 
         await this.updateLevelStats();
         fetchBlundersFromStore();
-        return importedCount;
+        return importBlunders.length;
     }
 
     async importSampleBlundersIfEmpty() {
@@ -195,8 +235,8 @@ class BlunderStore extends Dexie {
     }
 
     async getAllBlunders(order = 'level') {
+        const blunders = await this.getAllStoredBlunders();
         if (order === 'performance') {
-            const blunders = await this.blunders.toArray();
             return blunders.sort((a, b) => {
                 const timesAskedA = Number(a.timesAsked) || 0;
                 const timesAskedB = Number(b.timesAsked) || 0;
@@ -209,7 +249,7 @@ class BlunderStore extends Dexie {
             });
         }
 
-        return this.blunders.orderBy('level').toArray();
+        return blunders.sort((a, b) => (Number(a.level) || 0) - (Number(b.level) || 0));
     }
 
     // Returns a statistics string like "L0:1 L1:21 L2:12" counting blunders per level
@@ -219,7 +259,7 @@ class BlunderStore extends Dexie {
             return;
         }
 
-        const all = await this.blunders.toArray();
+        const all = await this.getAllStoredBlunders();
         const counts = all.reduce((acc, b) => {
             const lvl = (b && b.level != null) ? b.level : 0;
             acc[lvl] = (acc[lvl] || 0) + 1;
@@ -253,7 +293,8 @@ class BlunderStore extends Dexie {
     }
 
     async updateBlunder(id, changes) {
-        return this.blunders.update(id, changes);
+        const key = Array.isArray(id) ? id.slice(0, 2) : id;
+        return this.blunders.update(key, changes);
     }
 
     getMaxLostEquity(blunder) {
@@ -262,7 +303,7 @@ class BlunderStore extends Dexie {
 
     async getIndubitableBlunders() {
         const doubtfulLostEquity = Math.abs(Number(document.getElementById('doubtfulLostEquity')?.value || 0));
-        const allBlunders = await this.blunders.toArray();
+        const allBlunders = await this.getAllStoredBlunders();
 
         return allBlunders.filter((blunder) => this.getMaxLostEquity(blunder) <= doubtfulLostEquity);
     }
@@ -284,7 +325,7 @@ class BlunderStore extends Dexie {
                 continue;
             }
 
-            const id = [blunder.positionID, blunder.matchID];
+            const id = [blunder.positionID, blunder.storageMatchID || blunder.matchID];
             const deleted = await this.deleteBlunder(id);
             if (deleted) {
                 deletedCount++;
@@ -303,7 +344,8 @@ class BlunderStore extends Dexie {
         }
 
         try {
-            await this.blunders.delete(id);
+            const key = Array.isArray(id) ? id.slice(0, 2) : id;
+            await this.blunders.delete(key);
             return true;
         } catch (error) {
             console.error('deleteBlunder failed', error);
@@ -322,7 +364,7 @@ class BlunderStore extends Dexie {
 
     async exportJSON() {
         try {
-            const blunders = await this.blunders.toArray();
+            const blunders = (await this.getAllStoredBlunders()).map(({ storageMatchID, ...blunder }) => blunder);
             const resetPerformance = document.getElementById('resetBlunderPerformance').checked;
             const blundersToExport = resetPerformance
                 ? blunders.map((blunder) => ({ ...blunder, level: 0, timesAsked: 0, totalLostEquity: 0 }))
@@ -375,7 +417,7 @@ class BlunderStore extends Dexie {
 
     async exportPositions() {
         try {
-            const blunders = await this.blunders.toArray();
+            const blunders = await this.getAllStoredBlunders();
             const positionData = formatPositionEntries(blunders);
             const fileName = 'positions.txt';
 
@@ -474,9 +516,7 @@ class BlunderStore extends Dexie {
 
             const mergedBlundersToImport = await this.mergeImportedBlunders(blundersToImport);
 
-            await this.transaction('rw', this.blunders, async () => {
-                await this.blunders.bulkPut(mergedBlundersToImport);
-            });
+            await this.putBlunders(mergedBlundersToImport);
 
             await this.updateLevelStats();
             fetchBlundersFromStore();

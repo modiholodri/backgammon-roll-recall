@@ -1,8 +1,10 @@
 
 class Blunder {
-    constructor({ positionID = null, matchID = null, level = 0, timesAsked = 0, totalLostEquity = 0, moves = [] } = {}) {
+    constructor({ positionID = null, matchID = null, storageMatchID = null, type = 'move', level = 0, timesAsked = 0, totalLostEquity = 0, moves = [] } = {}) {
         this.positionID = positionID;
         this.matchID = matchID;
+        this.storageMatchID = storageMatchID;
+        this.type = type;
         this.level = level;
         this.timesAsked = timesAsked;
         this.totalLostEquity = totalLostEquity;
@@ -20,16 +22,16 @@ class Blunder {
         const lostEquity = Math.abs(Number(selectedMove?.lostEquityValue) || 0);
 
         this.timesAsked++;
-        if (lostEquity < acceptedLostEquity) {
-            this.level++;
+        if (selectedMove?.isCorrect === false || lostEquity >= acceptedLostEquity) {
+            if (this.level > 0) this.level--;
         }
         else {
-            if (this.level > 0 ) this.level--;
+            this.level++;
         }
 
         this.totalLostEquity = Math.round(((Number(this.totalLostEquity) || 0) + lostEquity) * 1000.0) / 1000.0;
 
-        blunderStore.updateBlunder([this.positionID, this.matchID], {
+        blunderStore.updateBlunder([this.positionID, this.storageMatchID || this.matchID], {
             level: this.level,
             timesAsked: this.timesAsked,
             totalLostEquity: this.totalLostEquity,
@@ -104,7 +106,7 @@ class Blunder {
 
         clearBestMoveOptionHighlight();
 
-        let moveIndex = Math.floor(Math.random() * 5);
+        let moveIndex = Math.floor(Math.random() * this.moves.length);
 
         let i = 0;
         for( ; i < this.moves.length && i < 5; i++ ) {
@@ -139,6 +141,10 @@ class Blunder {
             try {
                 readMatchID(this.matchID);
                 addCubeToBoard();
+                if (this.type === 'cube') {
+                    matchInfo.FirstDice = 0;
+                    matchInfo.SecondDice = 0;
+                }
                 addDiceToBoard(false);
                 addAwayToBoard();
                 this.populateMoveOptions();
@@ -195,6 +201,12 @@ function moveToTableRow(singleMove) {
 
     const equity = Number(singleMove.equity);
     const equityColor = getColorWithLevels(equity, -1.000, 0.000, 1.000);
+    if (singleMove.type === 'cube') {
+        const coloredEquity = `<span style="color: ${equityColor}">${singleMove.equity}</span>`;
+        const coloredLostEquity = `<span style="color: ${blunderColor}">${singleMove.lostEquity}</span>`;
+        return `|${coloredEquity}|${singleMove.notation}|${coloredLostEquity}|`;
+    }
+
     const coloredEquity = `<span style="color: ${equityColor}">${singleMove.equity}</span><br><span style="color: ${blunderColor}">${singleMove.lostEquity}</span><br><br>`;
     const coloredMoveNotation = `<span style="color: ${blunderColor}">${singleMove.notation.replace(' ', '<br>')}</span>`;
     const [winningChancesRaw, losingChancesRaw] = singleMove.chances.split(' - ');
@@ -279,6 +291,12 @@ function getColorWithLevels(value, awfulLevel, mediumLevel, perfectLevel)
 }
 
 function moveToTable(move) {
+    if (move.type === 'cube') {
+        const headers = '|Equity|Cube decision|Lost equity|';
+        const separator = '|:-:|:-:|:-:|';
+        return `${headers}\n${separator}\n${moveToTableRow(move)}\n`;
+    }
+
     const headers = '| | | |';
     const separator = '|:-:|:-:|:-:|';
     const row = moveToTableRow(move) + '\n';
