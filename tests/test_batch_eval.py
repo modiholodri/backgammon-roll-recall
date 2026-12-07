@@ -1,5 +1,6 @@
 import sys
 import io
+import json
 import tempfile
 import unittest
 import datetime
@@ -156,9 +157,14 @@ Match ID: cAmrAAAAAAAE
         with patch(
             "batch_eval.subprocess.run",
             return_value=SimpleNamespace(returncode=0, stdout="failed", stderr=""),
-        ):
-            with self.assertRaisesRegex(RuntimeError, "did not load"):
-                batch_eval.evaluate_position("gnubg", "position", "match", ply=1)
+        ), patch("sys.stdout", new_callable=io.StringIO) as stdout:
+            result = batch_eval.evaluate_position(
+                "gnubg", "position", "match", ply=1
+            )
+
+        self.assertIsNone(result)
+        self.assertIn("did not load", stdout.getvalue())
+        self.assertIn("Skipping position position:match", stdout.getvalue())
 
 
 class ProgressTests(unittest.TestCase):
@@ -227,6 +233,37 @@ class ProgressTests(unittest.TestCase):
         self.assertIn("Position 2 of 2 (100.0%).", output)
         self.assertNotIn("Evaluated position", output)
         self.assertNotIn("complete", output)
+
+    def test_main_skips_failed_position_and_continues(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            input_path = Path(temp_dir) / "positions.txt"
+            output_path = Path(temp_dir) / "results.json"
+            input_path.write_text(
+                "bad:match1\ngood:match2\n",
+                encoding="utf-8",
+            )
+            result = {
+                "positionID": "good",
+                "matchID": "match2",
+                "level": 0,
+                "timesAsked": 0,
+                "totalLostEquity": 0,
+                "moves": [],
+            }
+            with patch(
+                "batch_eval.evaluate_position",
+                side_effect=[RuntimeError("GNU Backgammon did not load bad:match1"), result],
+            ), patch("sys.stdout", new_callable=io.StringIO) as stdout:
+                batch_eval.main([str(input_path), str(output_path)])
+
+            output = stdout.getvalue()
+            saved = json.loads(output_path.read_text(encoding="utf-8"))
+
+        self.assertIn("Skipping position bad:match1", output)
+        self.assertIn("Position 1 of 2 (50.0%).", output)
+        self.assertIn("Position 2 of 2 (100.0%).", output)
+        self.assertIn("Wrote 1 positions", output)
+        self.assertEqual(saved, [result])
 
 
 if __name__ == "__main__":
