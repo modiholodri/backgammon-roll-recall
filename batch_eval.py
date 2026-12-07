@@ -159,31 +159,43 @@ def evaluate_position(gnubg, position_id, match_id, ply=4, timeout=300):
                 check=False,
             )
         except FileNotFoundError as error:
-            raise RuntimeError(
+            print(
                 f"GNU Backgammon executable not found: {gnubg!r}. "
                 "Pass its path with --gnubg."
-            ) from error
+                f"\nSkipping position {position_id}:{match_id}.",
+                flush=True,
+            )
+            return None
         except subprocess.TimeoutExpired as error:
-            raise RuntimeError(
+            print(
                 f"GNU Backgammon timed out after {timeout} seconds while "
-                f"evaluating {position_id}:{match_id}"
-            ) from error
+                f"evaluating {position_id}:{match_id}. "
+                f"Skipping position {position_id}:{match_id}.",
+                flush=True,
+            )
+            return None
 
     output = process.stdout
     if process.stderr:
         output = f"{output}\n{process.stderr}".strip()
 
     if process.returncode != 0:
-        raise RuntimeError(
+        print(
             f"GNU Backgammon exited with status {process.returncode} while "
-            f"evaluating {position_id}:{match_id}:\n{output}"
+            f"evaluating {position_id}:{match_id}:\n{output}\n"
+            f"Skipping position {position_id}:{match_id}.",
+            flush=True,
         )
+        return None
 
     if position_id not in output or match_id not in output:
-        raise RuntimeError(
+        print(
             f"GNU Backgammon did not load {position_id}:{match_id}. "
-            f"Command output:\n{output}"
+            f"Command output:\n{output}\n"
+            f"Skipping position {position_id}:{match_id}.",
+            flush=True,
         )
+        return None
 
     hint = parse_hint_output(output)
     return format_blunder(position_id, match_id, hint)
@@ -309,15 +321,24 @@ def main(argv=None):
     results = []
     started_at = time.monotonic()
     for completed, (position_id, match_id) in enumerate(entries, start=1):
-        results.append(
-            evaluate_position(
+        try:
+            result = evaluate_position(
                 args.gnubg,
                 position_id,
                 match_id,
                 ply=args.ply,
                 timeout=args.timeout,
             )
-        )
+        except RuntimeError as error:
+            print(
+                f"{error}\nSkipping position {position_id}:{match_id}.",
+                flush=True,
+            )
+            result = None
+
+        if result is not None:
+            results.append(result)
+
         elapsed_seconds = time.monotonic() - started_at
         print(
             format_progress(completed, total_positions, elapsed_seconds),
