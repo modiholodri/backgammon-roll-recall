@@ -163,31 +163,6 @@ Shows useful stuff concerning Backgammon. Click on the Tip of the Day heading to
 
 The GNU Settings have to be adjusted only once.
 
-### Higher-Ply Batch Evaluation
-
-The optional `batch_eval.py` script reevaluates PositionID/MatchID pairs through
-GNU Backgammon's text command interface; it does not require an embedded-Python
-build. Create a `positions.txt` file containing one `PositionID:MatchID` pair per
-line, then run:
-
-```bash
-python3 batch_eval.py
-```
-The script reports the total position count first, then prints position count,
-percentage, estimated time remaining, and expected finish time after each evaluation.
-The output file is saved every 10 evaluations and is also saved once more at the
-end if the total is not a multiple of 10. Each periodic save prints a progress
-message on screen with the number of saved positions and evaluations completed.
-
-On Windows, use `python batch_eval.py`. The default output is `results.json`.
-Specify `--gnubg /path/to/gnubg` if the executable is not named `gnubg` on your
-PATH (for example, `--gnubg gnubg-cli.exe` on Windows). The script uses 4-ply
-checker-play and cube-decision evaluations by default, relaxes move filters, and
-stores ranked moves in the same `Blunder` and `Move` JSON structure used by
-`SampleBlunders.json`, including position and match IDs, equity, lost equity,
-and win/gammon/backgammon chances. Use `--ply 2` to choose another evaluation
-depth. Move evaluations are limited to the five best moves.
-
 ###### GNU Player Settings
 
 Use Player 1 in GNU for all matches. Fill in your Player name in the GNU Player Settings.
@@ -213,3 +188,28 @@ and check the following two setting:
 
 - GWC as Percentage
 - MWC as Percentage
+
+### Higher-Ply Batch Reevaluation
+
+If the evaluation is too high during match play it takes forever (~13 seconds per position on a slow (my) computer).
+You can reevaluate your mistakes in 4-ply checker-play and cube-decision evaluations with a little script called `batch_eval.py`.
+
+The `batch_eval.py` script reads the `positions.txt` file and feeds it to GNU Backgammon's text command interface. 
+The output is stored in `results.json` which can then be imported in Roll Recall.
+
+Note: The Reevaluation process is still a work in progress and not tested very well on Linux and not at all on Windows.
+
+- Create an Reevaluation folder to perform all the necessary actions.
+
+- Download [batch_eval.py](https://github.com/modiholodri/backgammon-roll-recall/batch_eval.py) and put it in the Reevaluation folder.
+
+- Export the stored positions by clicking on **Export Positions** in the **Blunder Store** and selecting the Reevaluation folder.
+**Export Positions** creates a `positions.txt` file containing one `PositionID:MatchID` pair per line.
+
+On Linux run, in the Terminal use `python3 batch_eval.py`.
+
+On Windows, use `python batch_eval.py`.
+Specify `--gnubg /path/to/gnubg` if the executable is not named `gnubg` on your
+PATH (for example, `--gnubg gnubg-cli.exe` on Windows).
+
+- Import the stored reevaluations by clicking on **Import** in the **Blunder Store** and selecting `results.json` in the Reevaluation folder.
