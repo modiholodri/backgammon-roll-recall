@@ -206,10 +206,9 @@ Note: The Reevaluation process is still a work in progress and not tested very w
 - Export the stored positions by clicking on **Export Positions** in the **Blunder Store** and selecting the Reevaluation folder.
 **Export Positions** creates a `positions.txt` file containing one `PositionID:MatchID` pair per line.
 
-On Linux run, in the Terminal use `python3 batch_eval.py`.
+- On Linux run `python3 batch_eval.py` in the Terminal.
 
-On Windows, use `python batch_eval.py`.
-Specify `--gnubg /path/to/gnubg` if the executable is not named `gnubg` on your
-PATH (for example, `--gnubg gnubg-cli.exe` on Windows).
+- On Windows, use `python batch_eval.py`.
+Specify `--gnubg /path/to/gnubg` if the executable is not named `gnubg` on your PATH (for example, `--gnubg gnubg-cli.exe` on Windows).
 
 - Import the stored reevaluations by clicking on **Import** in the **Blunder Store** and selecting `results.json` in the Reevaluation folder.
