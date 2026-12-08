@@ -201,7 +201,7 @@ Note: The Reevaluation process is still a work in progress and not tested very w
 
 - Create an Reevaluation folder to perform all the necessary actions.
 
-- Download [batch_eval.py](https://github.com/modiholodri/backgammon-roll-recall/batch_eval.py) and put it in the Reevaluation folder.
+- Download [batch_eval.py](https://github.com/modiholodri/backgammon-roll-recall/blob/main/batch_eval.py) and put it in the Reevaluation folder.
 
 - Export the stored positions by clicking on **Export Positions** in the **Blunder Store** and selecting the Reevaluation folder.
 **Export Positions** creates a `positions.txt` file containing one `PositionID:MatchID` pair per line.
